@@ -34,7 +34,7 @@ Det tar ca 15 minuter och är gratis.
 5. Klicka på tjänsten `zooma-in` – högst upp står din adress, t.ex. `https://zooma-in-ab12.onrender.com`.
 
 **3. Spela**
-* **TV:n:** öppna webbläsaren och gå till `https://zooma-in-ab12.onrender.com/tv`. Spara som bokmärke!
+* **TV:n:** öppna webbläsaren och gå till huvudadressen (t.ex. `zooma-in-ab12.onrender.com`) – smart-TV:n skickas automatiskt till TV-sidan. Fungerar det inte, lägg till `/t`. Spara som bokmärke eller fäst på TV:ns startskärm!
 * **Din mobil:** gå till `https://zooma-in-ab12.onrender.com/ledare` och skriv ledarkoden. Spara som bokmärke.
   Här startar du spelet, hoppar till nästa bild, pausar och tar bort spelare.
 * **Ungdomarna:** skannar QR-koden på TV:n. Vill du spela själv öppnar du spelarsidan i en annan flik.

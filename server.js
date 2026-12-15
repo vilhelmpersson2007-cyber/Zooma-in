@@ -425,6 +425,14 @@ const server = http.createServer(async (req, res) => {
     return json(res, 200, { ok: true });
   }
 
+  // Smart-TV som öppnar huvudadressen skickas direkt till TV-sidan (/?spelare tvingar spelarsidan)
+  const ua = String(req.headers['user-agent'] || '');
+  const isTv = /SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFTB|AFTS|AFTM|AFTT|AFTK|CrKey|Android TV|GoogleTV|Roku|VIDAA|Hisense|PhilipsTV|NETTV|Opera TV|TV Safari|; TV\b/i.test(ua);
+  if (p === '/t' || (p === '/' && isTv && !url.searchParams.has('spelare'))) {
+    res.writeHead(302, { Location: '/tv', 'Cache-Control': 'no-store' });
+    return res.end();
+  }
+
   // Statiska filer
   let file = p === '/' ? '/player.html' : p === '/tv' ? '/tv.html' : p === '/ledare' ? '/ledare.html' : p;
   file = path.normalize(decodeURIComponent(file)).replace(/^(\.\.[/\\])+/, '');
