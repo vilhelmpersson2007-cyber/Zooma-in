@@ -13,7 +13,7 @@ const PUBLIC = path.join(__dirname, 'public');
 const STAGE_SECONDS = parseInt(process.env.STAGE_SECONDS, 10) || 15;              // tid per zoomnivå
 const POINTS = [10, 8, 6, 4, 2];       // poäng per zoomnivå
 const DEFAULT_ZOOM = [14, 7, 3.6, 1.9, 1];
-const PHOTO_ZOOM = [8, 5, 3, 1.8, 1];    // foton tål inte lika mycket zoom som ritade bilder
+const PHOTO_ZOOM = [9, 5.5, 3.2, 1.8, 1];    // foton tål inte lika mycket zoom som ritade bilder
 const REVEAL_SECONDS = parseInt(process.env.REVEAL_SECONDS, 10) || 12;             // hur länge svaret + ställningen visas
 const MAX_ROUNDS = 15;
 
@@ -121,12 +121,19 @@ function schedule(ms, fn) { clearTimer(); game.timer = setTimeout(fn, ms); }
 
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
+const lastUsed = new Map(); // föremål -> senaste spelnumret det var med i
+let gameNumber = 0;
+
 function startGame() {
   const { list, customCount } = loadObjects();
   // egna bilder först i blandningen så att de alltid kommer med
   const custom = shuffle(list.slice(0, customCount));
   const builtIn = shuffle(list.slice(customCount));
+  // Föremål som inte var med nyligen kommer först, så att varje spel får nya bilder
+  builtIn.sort((a, b) => (lastUsed.get(a.id || a.image) || 0) - (lastUsed.get(b.id || b.image) || 0));
   game.order = shuffle([...custom, ...builtIn].slice(0, MAX_ROUNDS));
+  gameNumber++;
+  for (const o of game.order) lastUsed.set(o.id || o.image, gameNumber);
   for (const p of game.players.values()) { p.score = 0; p.roundPoints = 0; }
   game.round = -1;
   game.paused = false;
@@ -218,7 +225,7 @@ function rankOf(id) {
 }
 function publicObject(o, revealIt) {
   if (!o) return null;
-  return { svg: o.svg || null, image: o.image || null, focus: o.focus, zoom: o.zoom, answer: revealIt ? o.answer : null };
+  return { svg: o.svg || null, image: o.image || null, focus: o.focus, zoom: o.zoom, answer: revealIt ? o.answer : null, credit: revealIt ? o.credit || null : null };
 }
 
 function tvView() {

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zooma In! – Bildkällor</title>
+<style>
+  body { margin:0; background:#1b1035; color:#fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 24px; }
+  h1 { margin: 0 0 6px; }
+  p { color:#b9b1d6; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 20px; }
+  .card { background: rgba(255,255,255,.07); border-radius: 14px; overflow:hidden; }
+  .card img { width:100%; height: 170px; object-fit: cover; display:block; background:#000; }
+  .card div { padding: 10px 12px; font-size: 14px; line-height: 1.45; }
+  .card b { font-size: 16px; }
+  a { color:#ffd23f; }
+</style>
+</head>
+<body>
+<main>
+  <h1>📷 Bildkällor</h1>
+  <p>Alla foton i Zooma In! är fritt licensierade (Creative Commons eller allmän egendom) och hämtade från Wikimedia Commons. Tack till fotograferna! Varning: sidan avslöjar alla svar 😉</p>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+fetch('objects.json').then((r) => r.json()).then((list) => {
+  document.getElementById('grid').innerHTML = list.filter((o) => o.image).map((o) => `
+    <div class="card"><img loading="lazy" src="${esc(o.image)}" alt="${esc(o.answer)}"><div>
+      <b>${esc(o.answer)}</b><br>
+      Foto: ${esc(o.source && o.source.creator)}<br>
+      Licens: ${o.source && o.source.licenseUrl ? `<a href="${esc(o.source.licenseUrl)}" target="_blank" rel="noopener">${esc(o.source.license)}</a>` : esc(o.source && o.source.license)}<br>
+      ${o.source && o.source.changes ? esc(o.source.changes) + '<br>' : ''}
+      <a href="${esc(o.source && o.source.page)}" target="_blank" rel="noopener">Originalbild</a>
+    </div></div>`).join('');
+});
+</script>
+</body>
+</html>
