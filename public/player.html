@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1035">
+<title>Zooma In!</title>
+<style>
+  :root { --pink:#ff4d8d; --yellow:#ffd23f; --green:#2ee59d; --red:#ff4d6d; --muted:#b9b1d6; --c:#ffd23f; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; min-height:100%; background: radial-gradient(ellipse at 30% 0%, #34206b, #1b1035 50%, #0b0618); color:#fff;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { min-height: 100dvh; display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; justify-content:space-between; padding: 14px 18px; background: rgba(0,0,0,.25); }
+  header .me { display:flex; align-items:center; gap:10px; font-weight:800; font-size:18px; min-width:0; }
+  header .me .em { background: var(--c); width:38px; height:38px; border-radius:50%; display:grid; place-items:center; font-size:22px; flex-shrink:0; }
+  header .me span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  header .score { font-weight:900; font-size:22px; color: var(--yellow); white-space:nowrap; }
+  main { flex:1; display:flex; flex-direction:column; justify-content:center; padding: 22px; gap: 18px; max-width: 520px; width:100%; margin: 0 auto; }
+  .view { display:none; flex-direction:column; gap: 18px; }
+  .view.on { display:flex; }
+  h1 { margin:0; font-size: 40px; font-weight:900; text-align:center; text-transform: uppercase;
+    background: linear-gradient(90deg, var(--yellow), var(--pink), #3ad7ff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .big { font-size: 26px; font-weight:900; text-align:center; }
+  .sub { color: var(--muted); text-align:center; font-size: 17px; line-height:1.45; }
+  input { font: inherit; font-size: 22px; padding: 16px 18px; border-radius: 16px; border: 3px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color:#fff; outline:none; width:100%; }
+  input:focus { border-color: var(--yellow); }
+  input:disabled { opacity:.45; }
+  button { font: inherit; font-size: 22px; font-weight:900; padding: 16px; border-radius: 16px; border:0; background: var(--yellow); color:#1b1035; box-shadow: 0 5px 0 #b08d10; cursor:pointer; width:100%; }
+  button:active { transform: translateY(3px); box-shadow: 0 2px 0 #b08d10; }
+  button:disabled { opacity:.4; }
+  .err { color: var(--red); text-align:center; font-weight:700; min-height: 22px; }
+  .avatar { font-size: 90px; text-align:center; animation: bob 2s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-10px); } }
+  .pts { display:flex; gap:6px; }
+  .pts div { flex:1; text-align:center; padding: 8px 0; border-radius: 10px; background: rgba(255,255,255,.07); font-weight:900; color: rgba(255,255,255,.35); font-size: 18px; }
+  .pts div.now { background: var(--yellow); color:#1b1035; }
+  .pts div.past { opacity:.35; text-decoration: line-through; }
+  .bar { height: 10px; border-radius: 99px; background: rgba(255,255,255,.12); overflow:hidden; }
+  .bar div { height:100%; background: var(--yellow); width: 100%; transition: width .25s linear; }
+  .roundinfo { display:flex; justify-content:space-between; color: var(--muted); font-weight:700; }
+  .feedback { border-radius: 18px; padding: 20px; text-align:center; font-weight:900; font-size: 22px; }
+  .feedback small { display:block; font-weight:600; font-size: 16px; margin-top: 6px; opacity:.9; }
+  .feedback.right { background: rgba(46,229,157,.2); border: 3px solid var(--green); }
+  .feedback.wrong { background: rgba(255,77,109,.18); border: 3px solid var(--red); animation: shake .4s; }
+  .feedback.wait { background: rgba(255,255,255,.07); border: 3px solid rgba(255,255,255,.15); }
+  @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+  .answer { font-size: 36px; font-weight:900; text-align:center; color:#1b1035; background: var(--yellow); border-radius: 16px; padding: 14px; text-transform: uppercase; word-break: break-word; }
+  .stat { display:flex; gap: 12px; }
+  .stat div { flex:1; background: rgba(255,255,255,.07); border-radius: 16px; padding: 14px; text-align:center; }
+  .stat b { display:block; font-size: 34px; }
+  .stat span { color: var(--muted); font-size: 14px; font-weight:700; }
+  .place { font-size: 64px; font-weight:900; text-align:center; color: var(--yellow); }
+  .toplist { display:flex; flex-direction:column; gap: 8px; }
+  .toplist div { background: rgba(255,255,255,.07); border-radius: 12px; padding: 12px 16px; font-weight:800; font-size: 18px; display:flex; justify-content:space-between; }
+  .conn { position:fixed; top:0; left:0; right:0; background: var(--red); text-align:center; padding: 6px; font-weight:700; font-size:14px; display:none; z-index:5; }
+  .leaderlink { color: var(--muted); text-align:center; font-size: 14px; margin-top: 30px; }
+  .leave { background:none; box-shadow:none; color: var(--muted); font-size: 15px; font-weight:600; padding: 8px; text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="conn" id="conn">Tappade kontakten… försöker igen</div>
+<header id="hdr" style="display:none">
+  <div class="me"><span class="em" id="hEm"></span><span id="hName"></span></div>
+  <div class="score"><span id="hScore">0</span> p</div>
+</header>
+<main>
+  <!-- Gå med -->
+  <section class="view on" id="vJoin">
+    <h1>🔍 Zooma In!</h1>
+    <div class="sub">Gissa vad den extremt inzoomade bilden på TV:n föreställer. Ju tidigare du gissar rätt, desto fler poäng!</div>
+    <form id="joinForm" style="display:flex;flex-direction:column;gap:14px">
+      <input id="name" maxlength="16" placeholder="Ditt namn" autocomplete="off" autocapitalize="words" enterkeyhint="go">
+      <button type="submit" id="joinBtn">Gå med 🚀</button>
+    </form>
+    <div class="err" id="joinErr"></div>
+    <a href="/ledare" class="leaderlink">Är du ledare? Styr spelet här →</a>
+  </section>
+
+  <!-- Väntar i lobbyn -->
+  <section class="view" id="vLobby">
+    <div class="avatar" id="lEm">🦊</div>
+    <div class="big">Du är med!</div>
+    <div class="sub">Titta på TV:n – spelet börjar snart.<br>Ha mobilen redo 📱</div>
+    <button class="leave" id="leaveBtn">Byt namn / lämna</button>
+  </section>
+
+  <!-- Fråga -->
+  <section class="view" id="vQuestion">
+    <div class="roundinfo"><span id="qRound">Bild 1/15</span><span id="qLeft">15 s</span></div>
+    <div class="bar"><div id="qBar"></div></div>
+    <div class="pts" id="qPts"></div>
+    <div class="big" id="qTitle">Vad är det?</div>
+    <form id="guessForm" style="display:flex;flex-direction:column;gap:14px">
+      <input id="guess" maxlength="40" placeholder="Skriv din gissning…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send">
+      <button type="submit" id="guessBtn">Gissa!</button>
+    </form>
+    <div class="feedback" id="fb" style="display:none"></div>
+  </section>
+
+  <!-- Svar -->
+  <section class="view" id="vReveal">
+    <div class="sub">Det var…</div>
+    <div class="answer" id="rAnswer"></div>
+    <div class="feedback" id="rFb"></div>
+    <div class="stat">
+      <div><b id="rScore">0</b><span>POÄNG TOTALT</span></div>
+      <div><b id="rRank">1</b><span>PLACERING</span></div>
+    </div>
+    <div class="sub">Nästa bild kommer snart – titta på TV:n!</div>
+  </section>
+
+  <!-- Slut -->
+  <section class="view" id="vFinal">
+    <div class="sub">Spelet är slut! Du kom</div>
+    <div class="place" id="fPlace">1:a</div>
+    <div class="big" id="fScore"></div>
+    <div class="toplist" id="fTop"></div>
+    <div class="sub">Titta på TV:n för prisutdelningen 🏆</div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let id = localStorage.getItem('zoomaInId');
+let es = null, S = null, offset = 0, lastKey = '';
+
+function show(v) { for (const s of document.querySelectorAll('.view')) s.classList.toggle('on', s.id === v); }
+const ordinal = (n) => n + ((n % 10 === 1 || n % 10 === 2) && n % 100 !== 11 && n % 100 !== 12 ? ':a' : ':e');
+function vibrate(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+
+$('joinForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const name = $('name').value.trim();
+  if (!name) { $('joinErr').textContent = 'Skriv ditt namn först'; return; }
+  $('joinBtn').disabled = true;
+  try {
+    const r = await fetch('/api/join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
+    const j = await r.json();
+    if (!r.ok) { $('joinErr').textContent = j.error || 'Något gick fel'; return; }
+    id = j.id; localStorage.setItem('zoomaInId', id); localStorage.setItem('zoomaInName', name);
+    connect();
+  } catch (err) { $('joinErr').textContent = 'Kunde inte nå spelet. Är du på rätt wifi?'; }
+  finally { $('joinBtn').disabled = false; }
+};
+$('name').value = localStorage.getItem('zoomaInName') || '';
+
+$('leaveBtn').onclick = async () => {
+  await fetch('/api/leave', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) }).catch(() => {});
+  logout();
+};
+function logout() {
+  if (es) es.close(); es = null; id = null; localStorage.removeItem('zoomaInId');
+  $('hdr').style.display = 'none'; show('vJoin');
+}
+
+$('guessForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const text = $('guess').value.trim();
+  if (!text || !S || !S.canGuess) return;
+  $('guessBtn').disabled = true; $('guess').disabled = true;
+  try {
+    await fetch('/api/guess', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, text }) });
+  } catch (err) { $('guessBtn').disabled = false; $('guess').disabled = false; }
+};
+
+function connect() {
+  if (es) es.close();
+  es = new EventSource('/events?id=' + encodeURIComponent(id));
+  es.onmessage = (e) => { $('conn').style.display = 'none'; const d = JSON.parse(e.data); offset = d.now - Date.now(); render(d); };
+  es.onerror = () => { $('conn').style.display = 'block'; };
+}
+
+function render(d) {
+  const prev = S; S = d;
+  if (d.phase === 'kicked') { logout(); return; }
+  $('hdr').style.display = 'flex';
+  document.documentElement.style.setProperty('--c', d.me.color);
+  $('hEm').textContent = d.me.emoji; $('hName').textContent = d.me.name; $('hScore').textContent = d.me.score;
+
+  if (d.phase === 'lobby') { show('vLobby'); $('lEm').textContent = d.me.emoji; return; }
+
+  if (d.phase === 'question') {
+    show('vQuestion');
+    const key = d.round + ':' + d.stage;
+    $('qRound').textContent = `Bild ${d.round + 1}/${d.rounds}`;
+    $('qPts').innerHTML = d.points.map((p, i) => `<div class="${i < d.stage ? 'past' : i === d.stage ? 'now' : ''}">${p}</div>`).join('');
+    const fb = $('fb');
+    if (d.correctStage >= 0) {
+      $('qTitle').textContent = 'Snyggt! 🎉';
+      fb.style.display = 'block'; fb.className = 'feedback right';
+      fb.innerHTML = `✅ Rätt! +${d.me.roundPoints} poäng<small>”${escapeHtml(d.lastGuess)}” – vänta på att de andra gissar</small>`;
+      if (prev && prev.correctStage < 0 && prev.round === d.round) vibrate([60, 40, 60]);
+    } else if (!d.canGuess) {
+      $('qTitle').textContent = 'Vänta på nästa zoom…';
+      fb.style.display = 'block'; fb.className = 'feedback wrong';
+      fb.innerHTML = `❌ ”${escapeHtml(d.lastGuess)}” var fel<small>Du får gissa igen när bilden zoomar ut</small>`;
+      if (prev && prev.canGuess && key === lastKey) vibrate(200);
+    } else {
+      $('qTitle').textContent = d.stage === 0 ? 'Vad är det här?' : 'Bilden zoomar ut – gissa igen!';
+      fb.style.display = d.lastResult === null && d.stage > 0 && d.lastGuess ? 'block' : 'none';
+      fb.className = 'feedback wait';
+      fb.innerHTML = `Rätt svar nu ger ${d.points[d.stage]} poäng`;
+    }
+    const canGuess = d.canGuess;
+    $('guess').disabled = !canGuess; $('guessBtn').disabled = !canGuess;
+    if (key !== lastKey) {
+      // ny zoomnivå eller ny bild
+      if (canGuess) { $('guess').value = ''; setTimeout(() => $('guess').focus(), 50); }
+      if (d.round !== (prev && prev.round) ) vibrate(80);
+    }
+    lastKey = key;
+    return;
+  }
+
+  if (d.phase === 'reveal') {
+    show('vReveal');
+    $('rAnswer').textContent = d.answer;
+    const fb = $('rFb');
+    if (d.correctStage >= 0) { fb.className = 'feedback right'; fb.innerHTML = `✅ Du hade rätt på zoom ${d.correctStage + 1}!<small>+${d.me.roundPoints} poäng</small>`; }
+    else if (d.lastGuess) { fb.className = 'feedback wrong'; fb.innerHTML = `Inte den här gången 😬<small>Din senaste gissning: ”${escapeHtml(d.lastGuess)}”</small>`; }
+    else { fb.className = 'feedback wait'; fb.innerHTML = 'Du gissade inte 🤐<small>Nästa gång!</small>'; }
+    $('rScore').textContent = d.me.score;
+    $('rRank').textContent = `${d.me.rank}/${d.total}`;
+    lastKey = '';
+    return;
+  }
+
+  if (d.phase === 'final') {
+    show('vFinal');
+    $('fPlace').textContent = (d.me.rank === 1 ? '🏆 ' : '') + ordinal(d.me.rank);
+    $('fScore').textContent = `${d.me.score} poäng`;
+    $('fTop').innerHTML = (d.top || []).map((t, i) => `<div><span>${['🥇', '🥈', '🥉'][i]} ${t.emoji} ${escapeHtml(t.name)}</span><span>${t.score} p</span></div>`).join('');
+    if (prev && prev.phase !== 'final') vibrate([100, 50, 100, 50, 300]);
+  }
+}
+function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+setInterval(() => {
+  if (!S || S.phase !== 'question') return;
+  const left = Math.max(0, S.stageEndsAt - (Date.now() + offset));
+  $('qLeft').textContent = Math.ceil(left / 1000) + ' s';
+  $('qBar').style.width = (left / 150) + '%';
+}, 250);
+
+if (id) connect();
+</script>
+</body>
+</html>

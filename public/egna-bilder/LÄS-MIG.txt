@@ -1,0 +1,18 @@
+EGNA BILDER
+===========
+1. Ta en bild med mobilen (t.ex. av något på fritidsgården) och lägg den i den här mappen.
+   Använd gärna en stor bild (minst 2000 pixlar bred) så blir den skarp även inzoomad.
+2. Lägg till den i egna.json, så här:
+
+[
+  { "fil": "kaffekopp.jpg", "svar": "Kaffekopp", "godkänn": ["kopp", "mugg"], "fokus": [0.5, 0.4] },
+  { "fil": "fotboll.jpg",   "svar": "Fotboll",   "godkänn": ["boll"],          "fokus": [0.3, 0.6] }
+]
+
+  fil      = filnamnet på bilden
+  svar     = det rätta svaret som visas på TV:n
+  godkänn  = andra svar som också räknas som rätt (stavfel godkänns automatiskt)
+  fokus    = var i bilden den ska zooma in: [vänster→höger, uppifrån→ner] från 0 till 1.
+             [0.5, 0.5] är mitten, [0.2, 0.8] är nere till vänster.
+
+Egna bilder kommer alltid med i spelet. Starta om servern efter att du ändrat filen.

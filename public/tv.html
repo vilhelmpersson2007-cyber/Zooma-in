@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zooma In! – TV</title>
+<script src="vendor/qrcode.js"></script>
+<style>
+  :root { --bg1:#1b1035; --bg2:#0b0618; --pink:#ff4d8d; --yellow:#ffd23f; --green:#2ee59d; --cyan:#3ad7ff; --text:#fff; --muted:#b9b1d6; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; background: radial-gradient(ellipse at 30% 20%, #34206b 0%, var(--bg1) 45%, var(--bg2) 100%); color:var(--text);
+    font-family: "Segoe UI", "Trebuchet MS", system-ui, -apple-system, Roboto, sans-serif; }
+  .screen { position:absolute; top:0; left:0; right:0; bottom:0; display:none; }
+  .screen.on { display:flex; }
+  h1.logo { font-size: 7vh; margin:0; letter-spacing:.04em; font-weight:900; text-transform:uppercase;
+    background: linear-gradient(90deg, var(--yellow), var(--pink), var(--cyan)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .logo .mag { -webkit-text-fill-color: initial; }
+  button { font: inherit; cursor:pointer; border:0; border-radius: 1.4vh; padding: 1.4vh 3vh; font-weight:800; font-size:2.4vh; color:#1b1035; background: var(--yellow); box-shadow: 0 .6vh 0 #b08d10; transition: transform .1s; }
+  button:active { transform: translateY(.4vh); box-shadow: 0 .2vh 0 #b08d10; }
+  button.ghost { background: rgba(255,255,255,.12); color:#fff; box-shadow:none; }
+  button:disabled { opacity:.4; cursor:default; }
+  .muted { color: var(--muted); }
+
+  /* Lobby */
+  #lobby { flex-direction: column; padding: 4vh 5vw; gap: 3vh; }
+  #lobby .top { display:flex; align-items:center; justify-content:space-between; }
+  #lobby .main { flex:1; display:flex; gap: 4vw; min-height:0; }
+  .joinbox { background: rgba(255,255,255,.07); border-radius: 3vh; padding: 3.5vh; display:flex; flex-direction:column; align-items:center; gap: 2vh; width: 40vh; flex-shrink:0; }
+  .qr { background:#fff; border-radius: 2vh; padding: 1.5vh; width: 32vh; height: 32vh; }
+  .qr svg { width:100%; height:100%; display:block; }
+  .url { font-size: 3.1vh; font-weight:800; color: var(--yellow); text-align:center; word-break: break-all; }
+  .steps { font-size: 2.2vh; line-height:1.5; color: var(--muted); text-align:center; }
+  .players-area { flex:1; display:flex; flex-direction:column; min-width:0; }
+  .players-area h2 { margin:0 0 2vh; font-size: 3.4vh; }
+  .chips { display:flex; flex-wrap:wrap; gap: 1.5vh; align-content:flex-start; overflow:hidden; }
+  .chip { display:flex; align-items:center; gap:1vh; padding: 1.2vh 2.2vh 1.2vh 1.2vh; border-radius: 99px; font-size: 3vh; font-weight:800; background: rgba(255,255,255,.1); border: .4vh solid var(--c); animation: pop .4s cubic-bezier(.2,1.6,.4,1); cursor:pointer; }
+  .chip .em { font-size: 3.6vh; background: var(--c); border-radius:50%; width:5.4vh; height:5.4vh; display:grid; place-items:center; }
+  .chip.off { opacity:.45; }
+  .empty { font-size: 3vh; color: var(--muted); margin-top: 6vh; text-align:center; width:100%; }
+  .rules { display:flex; gap: 2vw; font-size: 2.2vh; color: var(--muted); }
+  .rules b { color:#fff; }
+  @keyframes pop { from { transform: scale(.3); opacity:0 } to { transform: scale(1); opacity:1 } }
+
+  /* Game */
+  #game { padding: 3vh 3vw; gap: 3vw; align-items:center; }
+  .stage-wrap { position:relative; height: 94vh; width: 94vh; flex-shrink:0; }
+  .frame { position:absolute; top:0; left:0; right:0; bottom:0; border-radius: 3vh; overflow:hidden; background:#000; box-shadow: 0 0 0 .6vh rgba(255,255,255,.15), 0 3vh 8vh rgba(0,0,0,.6); }
+  .frame svg { width:100%; height:100%; display:block; }
+  .frame img { position:absolute; left:0; top:0; transform-origin: 0 0; max-width:none; transition: transform 1.6s cubic-bezier(.45,0,.2,1); }
+  .lens { position:absolute; top:0; left:0; right:0; bottom:0; border-radius: 3vh; pointer-events:none; box-shadow: inset 0 0 12vh rgba(0,0,0,.55); }
+  .zoombadge { position:absolute; left: 2vh; top: 2vh; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); padding: .8vh 1.8vh; border-radius: 99px; font-weight:900; font-size: 2.6vh; }
+  .answer-banner { position:absolute; left: 50%; bottom: 4vh; transform: translateX(-50%) scale(.2); opacity:0; background: var(--yellow); color:#1b1035; font-weight:900; font-size: 7vh; padding: 1vh 5vh; border-radius: 2vh; white-space:nowrap; text-transform: uppercase; box-shadow: 0 1vh 0 #b08d10, 0 3vh 6vh rgba(0,0,0,.5); transition: all .15s; }
+  .answer-banner.show { transform: translateX(-50%) scale(1); opacity:1; transition: all .6s cubic-bezier(.2,1.6,.4,1) .6s; }
+  .side { flex:1; height: 94vh; display:flex; flex-direction:column; gap: 2.4vh; min-width:0; }
+  .side-top { display:flex; align-items:center; justify-content:space-between; }
+  .roundlbl { font-size: 2.6vh; color: var(--muted); font-weight:700; }
+  .roundlbl b { color:#fff; font-size: 3.4vh; }
+  .timer { position:relative; width: 13vh; height: 13vh; }
+  .timer svg { width:100%; height:100%; transform: rotate(-90deg); }
+  .timer .num { position:absolute; top:0; left:0; right:0; bottom:0; display:grid; place-items:center; font-size: 5vh; font-weight:900; }
+  .ladder { display:flex; gap: 1vh; }
+  .rung { flex:1; text-align:center; padding: 1.4vh 0; border-radius: 1.4vh; background: rgba(255,255,255,.07); font-weight:900; font-size: 3vh; color: rgba(255,255,255,.35); transition: all .4s; }
+  .rung small { display:block; font-size: 1.5vh; font-weight:700; letter-spacing:.05em; }
+  .rung.past { opacity:.35; text-decoration: line-through; }
+  .rung.now { background: var(--yellow); color:#1b1035; transform: scale(1.12); box-shadow: 0 0 4vh rgba(255,210,63,.5); }
+  .hint { font-size: 2.4vh; color: var(--muted); }
+  .hint b { color: var(--yellow); }
+  .plist { flex:1; display:flex; flex-direction:column; gap: 1vh; overflow:hidden; }
+  .prow { display:flex; align-items:center; gap: 1.4vh; padding: .9vh 1.4vh; border-radius: 1.4vh; background: rgba(255,255,255,.06); font-size: 2.6vh; font-weight:800; border-left: .7vh solid var(--c); transition: background .3s; position:relative; }
+  .prow .em { font-size: 3vh; }
+  .prow .nm { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .prow .st { font-size: 2.2vh; font-weight:800; }
+  .prow .sc { min-width: 6vh; text-align:right; font-size: 3vh; }
+  .prow.ok { background: rgba(46,229,157,.18); }
+  .prow.ok .st { color: var(--green); }
+  .prow .st.wait { color: var(--muted); }
+  .prow .st.miss { color: #ff7a7a; }
+  .prow .gain { color: var(--green); font-size: 2.4vh; margin-left: .6vh; }
+  .prow .pos { width: 3.6vh; color: var(--muted); }
+  .controls { display:flex; gap: 1.4vh; justify-content:flex-end; align-items:center; }
+  .controls .muted { font-size: 1.8vh; margin-right:auto; }
+  .flash { animation: flash .8s; }
+  @keyframes flash { 0% { background: rgba(46,229,157,.8); } 100% { background: rgba(46,229,157,.18); } }
+
+  /* Final */
+  #final { flex-direction:column; align-items:center; padding: 4vh; gap: 2vh; }
+  .podium { display:flex; align-items:flex-end; gap: 3vh; height: 52vh; margin-top: 2vh; }
+  .pcol { display:flex; flex-direction:column; align-items:center; width: 26vh; }
+  .pcol .who { font-size: 3.4vh; font-weight:900; text-align:center; margin-bottom: 1vh; animation: pop .6s both; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  .pcol .who .em { font-size: 8vh; display:block; }
+  .pcol .block { width:100%; border-radius: 2vh 2vh 0 0; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding-top: 2vh; font-weight:900; font-size: 7vh; color:#1b1035; transform-origin: bottom; animation: grow 1s cubic-bezier(.2,1.2,.4,1) both; }
+  .pcol .block small { font-size: 2.6vh; }
+  @keyframes grow { from { transform: scaleY(0); } }
+  .winner-title { font-size: 5vh; font-weight:900; text-align:center; }
+  .winner-title span { color: var(--yellow); }
+  .rest { display:flex; flex-wrap:wrap; gap: 1.2vh 3vh; justify-content:center; font-size: 2.6vh; color: var(--muted); max-width: 80vw; }
+  .rest b { color:#fff; }
+  #confetti { position:fixed; top:0; left:0; right:0; bottom:0; pointer-events:none; z-index: 5; }
+  .toast { position:fixed; bottom: 3vh; left:50%; transform: translateX(-50%); background:#ff4d6d; padding: 1.5vh 3vh; border-radius: 1.5vh; font-weight:800; font-size: 2.2vh; display:none; z-index: 10; }
+  .conn { position:fixed; top: 1vh; right: 1vh; font-size: 1.6vh; background: #ff4d6d; padding: .5vh 1.2vh; border-radius: 1vh; display:none; z-index: 10; }
+  body.remote .local-only { display:none !important; }
+  body:not(.remote) .remote-only { display:none !important; }
+  .leaderhint { font-size: 2.6vh; font-weight:800; color: var(--yellow); margin-left:auto; }
+  .fs-btn { position: fixed; left: 1.5vh; bottom: 1.5vh; font-size: 1.6vh; padding: .8vh 1.4vh; z-index: 9; }
+</style>
+</head>
+<body>
+
+<div class="screen on" id="lobby">
+  <div class="top">
+    <h1 class="logo"><span class="mag">🔍</span> Zooma In!</h1>
+    <div class="rules">
+      <div>⏱️ <b>15 s</b> per zoom</div>
+      <div>🎯 <b>10 · 8 · 6 · 4 · 2</b> poäng</div>
+      <div>✍️ <b>1 gissning</b> per zoom</div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="joinbox">
+      <div class="qr" id="qr"></div>
+      <div class="steps">Skanna med mobilkameran<br>eller gå till</div>
+      <div class="url" id="url"></div>
+      <div class="steps local-only" style="font-size:1.8vh">Samma wifi som den här datorn</div>
+    </div>
+    <div class="players-area">
+      <h2>Spelare (<span id="pcount">0</span>)</h2>
+      <div class="chips" id="chips"></div>
+      <div style="flex:1"></div>
+      <div class="controls">
+        <span class="muted local-only">Klicka på en spelare för att ta bort den</span>
+        <span class="leaderhint remote-only">🎮 Ledaren startar spelet från mobilen</span>
+        <button id="startBtn" class="local-only">▶ Starta spelet</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="game">
+  <div class="stage-wrap">
+    <div class="frame" id="frame"></div>
+    <div class="lens"></div>
+    <div class="zoombadge" id="zoombadge">🔍 x14</div>
+    <div class="answer-banner" id="banner"></div>
+  </div>
+  <div class="side">
+    <div class="side-top">
+      <div class="roundlbl">Bild <b id="roundNum">1</b> av <span id="roundTot">15</span></div>
+      <div class="timer">
+        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,.12)" stroke-width="10" fill="none"/>
+          <circle id="tring" cx="50" cy="50" r="44" stroke="#ffd23f" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg>
+        <div class="num" id="tnum">15</div>
+      </div>
+    </div>
+    <div class="ladder" id="ladder"></div>
+    <div class="hint" id="hint">Vad är det här? Gissa på mobilen!</div>
+    <div class="plist" id="plist"></div>
+    <div class="controls">
+      <span class="muted local-only" id="ctlhint">Mellanslag = hoppa vidare</span>
+      <span class="muted remote-only" id="pausedNote"></span>
+      <button class="ghost local-only" id="pauseBtn" style="display:none">⏸ Paus</button>
+      <button class="ghost local-only" id="nextBtn">⏭ Visa svaret</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="final">
+  <h1 class="logo" style="font-size:5vh">🏆 Resultat</h1>
+  <div class="winner-title" id="winnerTitle"></div>
+  <div class="podium" id="podium"></div>
+  <div class="rest" id="rest"></div>
+  <div class="controls" style="margin-top:auto">
+    <button id="againBtn" class="local-only">🔁 Ny omgång</button>
+  </div>
+</div>
+
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+<div class="conn" id="conn">Tappade kontakten med servern…</div>
+<button class="ghost fs-btn" id="fsBtn">⛶ Helskärm</button>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let S = null, offset = 0, lastPhase = null, lastRound = -2, lastStage = -1;
+let correctSeen = new Set();
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+// ---------- ljud ----------
+let actx = null;
+function beep(freq, dur = 0.12, type = 'sine', vol = 0.15, when = 0) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime + when;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur);
+  } catch (e) {}
+}
+const sfx = {
+  join: () => { beep(660, .08); beep(990, .12, 'sine', .15, .08); },
+  correct: () => { beep(880, .1, 'triangle', .2); beep(1320, .18, 'triangle', .2, .09); },
+  zoom: () => { for (let i = 0; i < 6; i++) beep(300 + i * 60, .06, 'sawtooth', .05, i * .05); },
+  tick: () => beep(1000, .04, 'square', .05),
+  reveal: () => { [523, 659, 784, 1046].forEach((f, i) => beep(f, .2, 'triangle', .18, i * .11)); },
+  fanfare: () => { [523, 523, 523, 659, 784, 659, 784, 1046].forEach((f, i) => beep(f, .25, 'square', .1, i * .16)); },
+};
+document.addEventListener('click', () => { try { actx = actx || new AudioContext(); actx.resume(); } catch (e) {} }, { once: true });
+
+// ---------- anslutning ----------
+function connect() {
+  const es = new EventSource('/events?role=tv');
+  es.onmessage = (e) => { $('conn').style.display = 'none'; const d = JSON.parse(e.data); offset = d.now - Date.now(); render(d); };
+  es.onerror = () => { $('conn').style.display = 'block'; };
+}
+const now = () => Date.now() + offset;
+
+async function host(action, extra = {}) {
+  const r = await fetch('/api/host', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...extra }) });
+  if (!r.ok) { const j = await r.json().catch(() => ({})); toast(j.error || 'Fel'); }
+}
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', 3500); }
+
+// ---------- bild & zoom ----------
+let img = { key: null, kind: null, el: null, W: 1000, H: 1000, cur: null, anim: null };
+
+function viewRect(o, z) {
+  const W = img.W, H = img.H, s = Math.min(W, H) / z;
+  let x = o.focus[0] * W - s / 2, y = o.focus[1] * H - s / 2;
+  x = Math.max(0, Math.min(W - s, x)); y = Math.max(0, Math.min(H - s, y));
+  if (z <= 1.0001) { x = (W - s) / 2; y = (H - s) / 2; }
+  return { x, y, s };
+}
+async function loadImage(o) {
+  const key = o.svg || o.image;
+  if (img.key === key) return;
+  img.key = key; img.cur = null;
+  const frame = $('frame'); frame.innerHTML = '';
+  if (o.svg) {
+    const txt = await (await fetch(o.svg)).text();
+    if (img.key !== key) return;
+    frame.innerHTML = txt;
+    const el = frame.querySelector('svg');
+    el.removeAttribute('width'); el.removeAttribute('height');
+    el.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    img.kind = 'svg'; img.el = el; img.W = 1000; img.H = 1000;
+  } else {
+    const el = new Image();
+    el.src = o.image;
+    await (el.decode ? el.decode().catch(() => {}) : new Promise((r) => { el.onload = el.onerror = r; }));
+    if (img.key !== key) return;
+    frame.appendChild(el);
+    img.kind = 'img'; img.el = el; img.W = el.naturalWidth || 1000; img.H = el.naturalHeight || 1000;
+    el.style.width = img.W + 'px'; el.style.height = img.H + 'px';
+  }
+}
+function applyRect(r, animate) {
+  if (!img.el) return;
+  if (img.kind === 'svg') {
+    cancelAnimationFrame(img.anim);
+    const from = img.cur;
+    if (!animate || !from) { img.el.setAttribute('viewBox', `${r.x} ${r.y} ${r.s} ${r.s}`); img.cur = r; return; }
+    const t0 = performance.now(), D = 1600;
+    const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const step = (t) => {
+      const k = ease(Math.min(1, (t - t0) / D));
+      const s = Math.exp(Math.log(from.s) + (Math.log(r.s) - Math.log(from.s)) * k);
+      // interpolera mittpunkt
+      const cx = (from.x + from.s / 2) + ((r.x + r.s / 2) - (from.x + from.s / 2)) * k;
+      const cy = (from.y + from.s / 2) + ((r.y + r.s / 2) - (from.y + from.s / 2)) * k;
+      img.cur = { x: cx - s / 2, y: cy - s / 2, s };
+      img.el.setAttribute('viewBox', `${img.cur.x} ${img.cur.y} ${s} ${s}`);
+      if (k < 1) img.anim = requestAnimationFrame(step);
+    };
+    img.anim = requestAnimationFrame(step);
+  } else {
+    const S = $('frame').clientWidth, k = S / r.s;
+    img.el.style.transition = animate && img.cur ? '' : 'none';
+    img.el.style.transform = `translate(${-r.x * k}px, ${-r.y * k}px) scale(${k})`;
+    img.cur = r;
+    if (!animate) { void img.el.offsetWidth; img.el.style.transition = ''; }
+  }
+}
+async function showZoom(o, z, animate) {
+  await loadImage(o);
+  applyRect(viewRect(o, z), animate);
+  $('zoombadge').textContent = z <= 1.0001 ? '🔍 Hela bilden' : `🔍 x${Math.round(z * 10) / 10}`;
+}
+window.addEventListener('resize', () => { if (S && S.object && img.cur) applyRect(img.cur, false); });
+
+// ---------- rendering ----------
+function show(id) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id); $('fsBtn').style.display = id === 'lobby' && !document.fullscreenElement ? '' : 'none'; }
+document.addEventListener('fullscreenchange', () => { $('fsBtn').style.display = S && S.phase === 'lobby' && !document.fullscreenElement ? '' : 'none'; });
+
+function render(d) {
+  const prev = S; S = d;
+  if (d.phase === 'lobby') renderLobby(d, prev);
+  else if (d.phase === 'question' || d.phase === 'reveal') renderGame(d, prev);
+  else if (d.phase === 'final') renderFinal(d, prev);
+  lastPhase = d.phase;
+}
+
+let qrUrl = null;
+function renderLobby(d, prev) {
+  show('lobby');
+  stopConfetti();
+  const joinAt = IS_LOCAL ? d.url : location.origin;
+  if (qrUrl !== joinAt) {
+    qrUrl = joinAt;
+    const qr = qrcode(0, 'M'); qr.addData(joinAt); qr.make();
+    $('qr').innerHTML = qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+    $('url').textContent = joinAt.replace(/^https?:\/\//, '');
+  }
+  $('pcount').textContent = d.players.length;
+  const prevIds = new Set(prev && prev.players ? prev.players.map((p) => p.id) : []);
+  if (prev && prev.phase === 'lobby' && d.players.some((p) => !prevIds.has(p.id))) sfx.join();
+  const chips = $('chips');
+  if (!d.players.length) chips.innerHTML = '<div class="empty">Väntar på spelare… 📱</div>';
+  else chips.innerHTML = d.players.map((p) =>
+    `<div class="chip ${p.connected ? '' : 'off'}" style="--c:${p.color}" data-id="${p.id}" title="Ta bort"><span class="em">${p.emoji}</span>${esc(p.name)}</div>`).join('');
+  $('startBtn').disabled = !d.players.length;
+}
+$('chips').addEventListener('click', (e) => {
+  const c = e.target.closest('.chip'); if (!c || !IS_LOCAL) return;
+  if (confirm('Ta bort ' + c.textContent.trim() + '?')) host('kick', { id: c.dataset.id });
+});
+$('startBtn').onclick = () => host('start');
+$('nextBtn').onclick = () => host('next');
+$('pauseBtn').onclick = () => host('pause');
+$('againBtn').onclick = () => host('lobby');
+$('fsBtn').onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); };
+document.addEventListener('keydown', (e) => {
+  if (!S || !IS_LOCAL) return;
+  if (e.code === 'Space' || e.code === 'Enter') {
+    e.preventDefault();
+    if (S.phase === 'lobby') host('start');
+    else if (S.phase === 'question' || S.phase === 'reveal') host('next');
+    else if (S.phase === 'final') host('lobby');
+  }
+  if (e.code === 'KeyP' && S.phase === 'reveal') host('pause');
+  if (e.code === 'KeyF') $('fsBtn').click();
+});
+
+function renderGame(d, prev) {
+  show('game');
+  const newRound = d.round !== lastRound;
+  const o = d.object;
+  $('roundNum').textContent = d.round + 1;
+  $('roundTot').textContent = d.rounds;
+  if (newRound) { correctSeen = new Set(); $('banner').classList.remove('show'); img.cur = null; }
+
+  if (d.phase === 'question') {
+    const z = o.zoom[d.stage];
+    const animate = !newRound && d.stage !== lastStage;
+    if (animate) sfx.zoom();
+    if (newRound || d.stage !== lastStage || !img.cur) showZoom(o, z, animate);
+    $('banner').classList.remove('show');
+    $('nextBtn').textContent = '⏭ Visa svaret';
+    $('pauseBtn').style.display = 'none';
+    $('pausedNote').textContent = '';
+    const pts = d.points[d.stage];
+    $('hint').innerHTML = `Rätt svar nu ger <b>${pts} poäng</b>`;
+  } else {
+    if (lastPhase !== 'reveal' || newRound) {
+      showZoom(o, 1, !newRound);
+      $('banner').textContent = o.answer;
+      requestAnimationFrame(() => $('banner').classList.add('show'));
+      sfx.reveal();
+    }
+    $('nextBtn').textContent = d.round + 1 >= d.rounds ? '🏆 Visa vinnaren' : '⏭ Nästa bild';
+    $('pauseBtn').style.display = '';
+    $('pauseBtn').textContent = d.paused ? '▶ Fortsätt' : '⏸ Paus';
+    $('pausedNote').textContent = d.paused ? '⏸ Pausat av ledaren' : '';
+    const n = d.players.filter((p) => p.correct).length;
+    $('hint').innerHTML = n ? `<b>${n}</b> av ${d.players.length} hade rätt` : 'Ingen hade rätt den här gången 😅';
+  }
+  lastRound = d.round; lastStage = d.stage;
+
+  // stege
+  $('ladder').innerHTML = d.points.map((p, i) => {
+    const cls = d.phase === 'reveal' ? 'past' : i < d.stage ? 'past' : i === d.stage ? 'now' : '';
+    return `<div class="rung ${cls}">${p}<small>${i === 0 ? 'ZOOM 1' : 'ZOOM ' + (i + 1)}</small></div>`;
+  }).join('');
+
+  // spelare
+  const list = d.phase === 'reveal' ? d.players : d.players.slice().sort((a, b) => (b.correct - a.correct) || (b.score - a.score));
+  let pos = 0, lastScore = null;
+  $('plist').innerHTML = list.map((p, i) => {
+    if (p.score !== lastScore) { pos = i + 1; lastScore = p.score; }
+    let st = '';
+    if (d.phase === 'question') {
+      st = p.correct ? `✅ +${p.roundPoints}` : p.guessedThisStage ? '<span class="st miss">❌ fel</span>' : '<span class="st wait">💭</span>';
+    } else {
+      st = p.correct ? `<span class="gain">+${p.roundPoints}</span>` : '<span class="st wait">–</span>';
+    }
+    const isNew = p.correct && !correctSeen.has(p.id);
+    if (isNew) { correctSeen.add(p.id); if (d.phase === 'question') sfx.correct(); }
+    return `<div class="prow ${p.correct ? 'ok' : ''} ${isNew && d.phase === 'question' ? 'flash' : ''}" style="--c:${p.color}">
+      ${d.phase === 'reveal' ? `<span class="pos">${pos}.</span>` : ''}<span class="em">${p.emoji}</span><span class="nm">${esc(p.name)}</span>
+      <span class="st">${st}</span><span class="sc">${p.score}</span></div>`;
+  }).join('');
+}
+
+function renderFinal(d) {
+  show('final');
+  if (lastPhase !== 'final') { sfx.fanfare(); startConfetti(); }
+  const p = d.players;
+  const top = p[0];
+  const ties = p.filter((x) => top && x.score === top.score);
+  $('winnerTitle').innerHTML = !top ? 'Inga spelare' : ties.length > 1
+    ? `Delad vinst: <span>${ties.map((t) => esc(t.name)).join(' & ')}</span>!`
+    : `Vinnare: <span>${top.emoji} ${esc(top.name)}</span>!`;
+  const order = [1, 0, 2];
+  const heights = ['42vh', '30vh', '22vh'];
+  const colors = ['#ffd23f', '#d9e1ea', '#e2985b'];
+  const place = (x) => p.filter((y) => y.score > x.score).length + 1;
+  $('podium').innerHTML = order.filter((i) => p[i]).map((i, k) => `
+    <div class="pcol"><div class="who" style="animation-delay:${1 + (2 - i) * .4}s"><span class="em">${p[i].emoji}</span>${esc(p[i].name)}</div>
+    <div class="block" style="height:${heights[i]};background:${colors[i]};animation-delay:${(2 - i) * .4}s">${place(p[i])}<small>${p[i].score} p</small></div></div>`).join('');
+  $('rest').innerHTML = p.slice(3).map((x) => `<span>${place(x)}. ${x.emoji} <b>${esc(x.name)}</b> ${x.score} p</span>`).join('');
+}
+
+// ---------- timer-loop ----------
+let lastSec = null;
+function tick() {
+  requestAnimationFrame(tick);
+  if (!S) return;
+  const ring = $('tring'), num = $('tnum');
+  if (S.phase === 'question') {
+    const total = S.stageSeconds * 1000;
+    const left = Math.max(0, S.stageEndsAt - now());
+    ring.style.strokeDashoffset = 276.5 * (1 - left / total);
+    ring.style.stroke = left < 4000 ? '#ff4d6d' : '#ffd23f';
+    const sec = Math.ceil(left / 1000);
+    num.textContent = sec;
+    if (sec !== lastSec && sec <= 3 && sec > 0) sfx.tick();
+    lastSec = sec;
+  } else if (S.phase === 'reveal') {
+    const left = Math.max(0, S.revealEndsAt - now());
+    ring.style.stroke = '#3ad7ff';
+    ring.style.strokeDashoffset = S.paused ? 0 : 276.5 * (1 - left / (S.revealSeconds * 1000));
+    num.textContent = S.paused ? '⏸' : Math.ceil(left / 1000);
+  }
+}
+requestAnimationFrame(tick);
+
+// ---------- konfetti ----------
+let confettiOn = false, parts = [];
+function startConfetti() {
+  const c = $('confetti'), ctx = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight; confettiOn = true;
+  const cols = ['#ffd23f', '#ff4d8d', '#3ad7ff', '#2ee59d', '#b388ff'];
+  parts = Array.from({ length: 220 }, () => ({ x: Math.random() * c.width, y: -Math.random() * c.height, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 4, r: Math.random() * 6.28, vr: (Math.random() - .5) * .3, w: 8 + Math.random() * 10, h: 5 + Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)] }));
+  const loop = () => {
+    if (!confettiOn) { ctx.clearRect(0, 0, c.width, c.height); return; }
+    ctx.clearRect(0, 0, c.width, c.height);
+    for (const p of parts) {
+      p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      if (p.y > c.height + 20) { p.y = -20; p.x = Math.random() * c.width; }
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    }
+    requestAnimationFrame(loop);
+  };
+  loop();
+}
+function stopConfetti() { confettiOn = false; }
+
+const IS_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+if (!IS_LOCAL) document.body.classList.add('remote');
+// håll servern vaken (gratis-hosting somnar annars)
+setInterval(() => { fetch('/api/ping').catch(() => {}); }, 4 * 60 * 1000);
+connect();
+</script>
+</body>
+</html>

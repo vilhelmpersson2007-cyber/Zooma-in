@@ -1,0 +1,294 @@
+[
+  {
+    "id": "tandborste",
+    "answer": "Tandborste",
+    "accept": [
+      "tandborste",
+      "tandborsten",
+      "tandbörste",
+      "toothbrush",
+      "eltandborste"
+    ],
+    "svg": "objects/tandborste.svg",
+    "focus": [
+      0.8131,
+      0.3946
+    ]
+  },
+  {
+    "id": "gaffel",
+    "answer": "Gaffel",
+    "accept": [
+      "gaffel",
+      "gaffeln",
+      "fork",
+      "bestick"
+    ],
+    "svg": "objects/gaffel.svg",
+    "focus": [
+      0.5622,
+      0.2339
+    ]
+  },
+  {
+    "id": "banan",
+    "answer": "Banan",
+    "accept": [
+      "banan",
+      "bananen",
+      "banana",
+      "bananskal"
+    ],
+    "svg": "objects/banan.svg",
+    "focus": [
+      0.88,
+      0.47
+    ]
+  },
+  {
+    "id": "sax",
+    "answer": "Sax",
+    "accept": [
+      "sax",
+      "saxen",
+      "scissors",
+      "pappersax"
+    ],
+    "svg": "objects/sax.svg",
+    "focus": [
+      0.5024,
+      0.5744
+    ],
+    "zoom": [
+      18,
+      9,
+      4.5,
+      2.2,
+      1
+    ]
+  },
+  {
+    "id": "glodlampa",
+    "answer": "Glödlampa",
+    "accept": [
+      "glödlampa",
+      "glodlampa",
+      "glödlampan",
+      "lampa",
+      "lampan",
+      "lightbulb",
+      "light bulb",
+      "glödlampor",
+      "ljusglödlampa"
+    ],
+    "svg": "objects/glodlampa.svg",
+    "focus": [
+      0.5,
+      0.44
+    ]
+  },
+  {
+    "id": "gem",
+    "answer": "Gem",
+    "accept": [
+      "gem",
+      "gemet",
+      "pappersgem",
+      "paperclip",
+      "paper clip",
+      "gäm"
+    ],
+    "svg": "objects/gem.svg",
+    "focus": [
+      0.3347,
+      0.7646000000000001
+    ],
+    "zoom": [
+      16,
+      8,
+      4,
+      2,
+      1
+    ]
+  },
+  {
+    "id": "nyckel",
+    "answer": "Nyckel",
+    "accept": [
+      "nyckel",
+      "nyckeln",
+      "key",
+      "husnyckel",
+      "nycklar"
+    ],
+    "svg": "objects/nyckel.svg",
+    "focus": [
+      0.6942,
+      0.49960000000000004
+    ]
+  },
+  {
+    "id": "kladnypa",
+    "answer": "Klädnypa",
+    "accept": [
+      "klädnypa",
+      "kladnypa",
+      "klädnypan",
+      "klädpinne",
+      "klädnypor",
+      "nypa",
+      "clothespin",
+      "klädklämma"
+    ],
+    "svg": "objects/kladnypa.svg",
+    "focus": [
+      0.588,
+      0.4786
+    ]
+  },
+  {
+    "id": "dragkedja",
+    "answer": "Dragkedja",
+    "accept": [
+      "dragkedja",
+      "dragkedjan",
+      "blixtlås",
+      "blixtlas",
+      "blixtlåset",
+      "zipper",
+      "zip",
+      "gylf"
+    ],
+    "svg": "objects/dragkedja.svg",
+    "focus": [
+      0.5,
+      0.82
+    ],
+    "zoom": [
+      26,
+      12,
+      5,
+      2.2,
+      1
+    ]
+  },
+  {
+    "id": "penna",
+    "answer": "Blyertspenna",
+    "accept": [
+      "blyertspenna",
+      "blyerts",
+      "penna",
+      "pennan",
+      "blyertspennan",
+      "pencil",
+      "blyertsstift"
+    ],
+    "svg": "objects/penna.svg",
+    "focus": [
+      0.7627999999999999,
+      0.37739999999999996
+    ]
+  },
+  {
+    "id": "osthyvel",
+    "answer": "Osthyvel",
+    "accept": [
+      "osthyvel",
+      "osthyveln",
+      "ostkniv",
+      "cheese slicer",
+      "osthyvlar"
+    ],
+    "svg": "objects/osthyvel.svg",
+    "focus": [
+      0.5717000000000001,
+      0.4139
+    ],
+    "zoom": [
+      16,
+      8,
+      4,
+      2,
+      1
+    ]
+  },
+  {
+    "id": "tarning",
+    "answer": "Tärning",
+    "accept": [
+      "tärning",
+      "tarning",
+      "tärningen",
+      "tärningar",
+      "dice",
+      "die",
+      "tarningen"
+    ],
+    "svg": "objects/tarning.svg",
+    "focus": [
+      0.38,
+      0.38
+    ]
+  },
+  {
+    "id": "horlurar",
+    "answer": "Hörlurar",
+    "accept": [
+      "hörlurar",
+      "horlurar",
+      "hörlur",
+      "lurar",
+      "headset",
+      "headphones",
+      "hörlurarna",
+      "hörluren"
+    ],
+    "svg": "objects/horlurar.svg",
+    "focus": [
+      0.318,
+      0.545
+    ]
+  },
+  {
+    "id": "fjarrkontroll",
+    "answer": "Fjärrkontroll",
+    "accept": [
+      "fjärrkontroll",
+      "fjarrkontroll",
+      "fjärrkontrollen",
+      "fjärris",
+      "fjarris",
+      "dosa",
+      "kontroll",
+      "remote",
+      "tv-dosa",
+      "tvdosa",
+      "fjärren"
+    ],
+    "svg": "objects/fjarrkontroll.svg",
+    "focus": [
+      0.5617000000000001,
+      0.2526
+    ]
+  },
+  {
+    "id": "hanglas",
+    "answer": "Hänglås",
+    "accept": [
+      "hänglås",
+      "hanglas",
+      "hänglåset",
+      "lås",
+      "las",
+      "låset",
+      "padlock",
+      "cykellås"
+    ],
+    "svg": "objects/hanglas.svg",
+    "focus": [
+      0.622,
+      0.446
+    ]
+  }
+]

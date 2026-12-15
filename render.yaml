@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: zooma-in
+    runtime: node
+    plan: free
+    buildCommand: echo "Inget att bygga"
+    startCommand: node server.js
+    healthCheckPath: /api/ping
+    envVars:
+      - key: HOST_CODE
+        sync: false
