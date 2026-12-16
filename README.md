@@ -55,7 +55,7 @@ Varje spel har 15 bilder. Bilderna som inte var med i förra spelet kommer förs
 
 ## 🎄 Personalquiz
 
-Personalquizet till julavslutningen är nu ett eget projekt med egen adress: se repot `personalquiz`.
+Personalquizet till julavslutningen är nu ett eget projekt med egen adress: se repot [personal-quiz](https://github.com/vilhelmpersson2007-cyber/personal-quiz).
 
 ## Köra på en egen dator i stället
 
