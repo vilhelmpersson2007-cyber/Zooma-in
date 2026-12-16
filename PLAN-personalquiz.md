@@ -7,7 +7,7 @@ Byggs som ett **eget läge** i samma app som Zooma In! (Zooma In! finns kvar som
 
 - [x] Spelsätt: storbild (projektor/TV) + elevernas mobiler via QR-kod
 - [x] Frågetyper: *Barndomsbild – vem är det?* och *Vem sa/gjorde detta?*
-- [x] Omfattning: en klass, 15–20 min, ca 12–14 frågor (t.ex. 9 barndomsbilder + 4–5 "Vem sa/gjorde detta?")
+- [x] Omfattning: en klass, **18 frågor**: 9 barndomsbilder + 9 påståenden (ett av varje per personal). Ca 20–25 min.
 - [x] Innehåll läggs in via en enkel adminsida
 - [x] Eleverna svarar med **knappar med lärarnamn** (4 alternativ), ingen fritext
 - [x] Zooma In! behålls – personalquizet blir ett eget läge
@@ -40,14 +40,14 @@ Byggs som ett **eget läge** i samma app som Zooma In! (Zooma In! finns kvar som
 
 ## Spelflöde
 1. Lobby med QR-kod – eleverna skriver in sitt namn.
-2. 12–15 frågor, blandade typer.
+2. 18 frågor, varvade typer (bild, påstående, bild …). Samma person får inte komma två frågor i rad.
 3. Topplista efter var 3:e fråga (topp 5 + "alla har poäng").
 4. Final med prispall och konfetti (finns redan).
 5. Julig design: snöfall, röda/gröna färger.
 
 ## Adminsida
-- [ ] **Personal**: namn, bild idag, barndomsbild.
-- [ ] **Frågor**: skriv påstående + välj rätt lärare. Felalternativ slumpas automatiskt bland övrig personal.
+- [ ] **Ett kort per personal**: namn, bild idag, barndomsbild och ett påstående. Frågorna skapas automatiskt från korten.
+- [ ] Felalternativ (3 st) slumpas bland övrig personal.
 - [ ] Ändra ordning, förhandsgranska, ta bort.
 - [ ] Skyddad med kod (eleverna ska inte se facit).
 - [ ] **Exportera/importera** hela quizet (frågor + bilder) som en fil.
@@ -57,8 +57,8 @@ Byggs som ett **eget läge** i samma app som Zooma In! (Zooma In! finns kvar som
 - **Integritet**: fråga personalen om lov innan barndomsbilder används. Bilderna ska bara visas under pågående quiz, inte ligga öppet på nätet.
 
 ## Byggordning
-1. [ ] Datamodell för personal och frågor + lagring på servern
-2. [ ] Adminsida (personal, frågor, kodskydd, export/import)
+1. [ ] Datamodell för personal (namn, bild idag, barndomsbild, påstående) + lagring på servern
+2. [ ] Adminsida (personalkort, kodskydd, export/import)
 3. [ ] Spellogik för personalquiz-läget i servern
 4. [ ] TV-vy: frågor, zoom, avslöjande, topplista
 5. [ ] Mobilvy: namnknappar
