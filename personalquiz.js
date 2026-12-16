@@ -1,5 +1,6 @@
 // 🎄 Personalquiz – eget läge bredvid Zooma In!
-// Eleverna gissar vem i personalen barndomsbilden föreställer och vem ett påstående gäller.
+// Eleverna gissar vem i personalen en (inzoomad) bild föreställer och vem ett påstående gäller.
+// Varje person har EN bild (t.ex. en barndomsbild) och ett påstående.
 // Sidor:  /jul (elever)  ·  /jul/tv (projektor)  ·  /jul/ledare (styr)  ·  /jul/admin (lägg in personal)
 const fs = require('fs');
 const path = require('path');
@@ -8,7 +9,7 @@ const crypto = require('crypto');
 module.exports = function createPersonalQuiz({ PUBLIC, json, codeOk, isLocal, joinUrl }) {
   // ---- Inställningar -------------------------------------------------------
   const env = process.env;
-  const STAGE_SECONDS = parseInt(env.JUL_STAGE_SECONDS, 10) || 15;          // tid per zoomsteg (barndomsbild)
+  const STAGE_SECONDS = parseInt(env.JUL_STAGE_SECONDS, 10) || 15;          // tid per zoomsteg (bildfrågor)
   const STATEMENT_SECONDS = parseInt(env.JUL_STATEMENT_SECONDS, 10) || 30;  // tid för påståendefrågor
   const BARN_POINTS = [10, 7, 4, 2];   // poäng per zoomsteg
   const BARN_ZOOM = [5, 3, 1.8, 1];    // hur mycket bilden är inzoomad per steg
@@ -28,6 +29,11 @@ module.exports = function createPersonalQuiz({ PUBLIC, json, codeOk, isLocal, jo
   let db = { staff: [], updatedAt: 0 };
   try { if (fs.existsSync(DB_FILE)) db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); } catch (e) { console.log('⚠️  Kunde inte läsa', DB_FILE, e.message); }
   if (!Array.isArray(db.staff)) db.staff = [];
+  // Äldre version hade två bilder per person (nu + barn) – behåll en av dem som "bild"
+  for (const s of db.staff) {
+    if (!('bild' in s)) s.bild = s.barn || s.nu || null;
+    delete s.barn; delete s.nu;
+  }
 
   function saveDb() {
     db.updatedAt = Date.now();
@@ -110,10 +116,10 @@ module.exports = function createPersonalQuiz({ PUBLIC, json, codeOk, isLocal, jo
     p.tried = []; p.guessedStages = new Set(); p.choice = null; p.lastWrong = false;
   }
 
-  // Bygger frågeordningen: varvar barndomsbild och påstående, samma person aldrig två frågor i rad.
+  // Bygger frågeordningen: varvar bildfråga och påstående, samma person aldrig två frågor i rad.
   function buildOrder() {
     const staff = db.staff.filter((s) => s.name);
-    const barn = staff.filter((s) => s.barn);
+    const barn = staff.filter((s) => s.bild);
     const st = staff.filter((s) => s.statement);
     let best = null;
     for (let attempt = 0; attempt < 2000; attempt++) {
@@ -131,17 +137,17 @@ module.exports = function createPersonalQuiz({ PUBLIC, json, codeOk, isLocal, jo
     }
     return (best ? best.seq : []).map(({ type, p }) => {
       const others = shuffle(staff.filter((s) => s.id !== p.id)).slice(0, MAX_OPTIONS - 1);
-      const options = shuffle([p, ...others]).map((s) => ({ id: s.id, name: s.name, nu: s.nu || null }));
-      return { type, personId: p.id, name: p.name, statement: p.statement, barn: p.barn || null, nu: p.nu || null, focus: p.focus || [0.5, 0.4], options, correct: options.findIndex((o) => o.id === p.id) };
+      const options = shuffle([p, ...others]).map((s) => ({ id: s.id, name: s.name }));
+      return { type, personId: p.id, name: p.name, statement: p.statement, bild: p.bild || null, focus: p.focus || [0.5, 0.4], options, correct: options.findIndex((o) => o.id === p.id) };
     });
   }
   function readiness() {
     const staff = db.staff.filter((s) => s.name);
-    const barn = staff.filter((s) => s.barn).length, st = staff.filter((s) => s.statement).length;
+    const barn = staff.filter((s) => s.bild).length, st = staff.filter((s) => s.statement).length;
     const problems = [];
     if (staff.length < 2) problems.push('Lägg in minst 2 personer i personalen');
-    if (!barn && !st) problems.push('Lägg in barndomsbilder eller påståenden');
-    return { staff: staff.length, barn, statements: st, nu: staff.filter((s) => s.nu).length, questions: barn + st, ok: !problems.length, problems };
+    if (!barn && !st) problems.push('Lägg in bilder eller påståenden');
+    return { staff: staff.length, barn, statements: st, questions: barn + st, ok: !problems.length, problems };
   }
 
   const current = () => game.order[game.round];
@@ -260,12 +266,12 @@ module.exports = function createPersonalQuiz({ PUBLIC, json, codeOk, isLocal, jo
     const out = {
       type: q.type,
       statement: q.type === 'pastaende' ? q.statement : null,
-      options: q.options.map((o) => ({ name: o.name, img: img(o.nu) })),
+      options: q.options.map((o) => ({ name: o.name })),
       points: q.type === 'barn' ? BARN_POINTS : [STATEMENT_POINTS],
       stageSeconds: q.type === 'barn' ? STAGE_SECONDS : STATEMENT_SECONDS,
     };
-    if (q.type === 'barn') { out.barn = img(q.barn); out.focus = q.focus; out.zoom = BARN_ZOOM; }
-    if (revealIt) { out.correct = q.correct; out.name = q.name; out.nu = img(q.nu); out.statement = q.statement || null; }
+    if (q.type === 'barn') { out.bild = img(q.bild); out.focus = q.focus; out.zoom = BARN_ZOOM; }
+    if (revealIt) { out.correct = q.correct; out.name = q.name; out.statement = q.statement || null; }
     return out;
   }
 
@@ -337,11 +343,11 @@ module.exports = function createPersonalQuiz({ PUBLIC, json, codeOk, isLocal, jo
     if (ok === 'locked') return json(res, 429, { error: 'För många fel försök – vänta 5 minuter' });
     return json(res, 403, { error: 'Fel ledarkod' });
   }
-  // Bilder visas bara under pågående quiz (barndomsbilden först när dess fråga kommer), eller för admin.
+  // En bild visas bara när dess egen fråga har kommit (aldrig i förväg), eller för admin.
   function imageAllowed(file) {
     if (game.phase === 'lobby') return false;
     const now = game.phase === 'final' || game.phase === 'leaderboard' ? game.order.length : game.round;
-    return game.order.some((q, i) => q.nu === file || q.options.some((o) => o.nu === file) || (q.barn === file && i <= now));
+    return game.order.some((q, i) => q.bild === file && i <= now);
   }
 
   function staffForAdmin() {
@@ -350,7 +356,7 @@ module.exports = function createPersonalQuiz({ PUBLIC, json, codeOk, isLocal, jo
   function exportData() {
     return {
       format: 'personalquiz', version: 1, exportedAt: Date.now(),
-      staff: db.staff.map((s) => ({ name: s.name, statement: s.statement, focus: s.focus, nu: imageDataUrl(s.nu), barn: imageDataUrl(s.barn) })),
+      staff: db.staff.map((s) => ({ name: s.name, statement: s.statement, focus: s.focus, bild: imageDataUrl(s.bild) })),
     };
   }
 
@@ -465,11 +471,11 @@ module.exports = function createPersonalQuiz({ PUBLIC, json, codeOk, isLocal, jo
         if (p === '/jul/api/staff') {
           const inp = body.person || {};
           let s = db.staff.find((x) => x.id === inp.id);
-          if (!s) { s = { id: newId(), name: '', statement: '', nu: null, barn: null, focus: [0.5, 0.4] }; db.staff.push(s); }
+          if (!s) { s = { id: newId(), name: '', statement: '', bild: null, focus: [0.5, 0.4] }; db.staff.push(s); }
           if ('name' in inp) s.name = clean(inp.name, 30);
           if ('statement' in inp) s.statement = clean(inp.statement, 120);
           if ('focus' in inp) s.focus = cleanFocus(inp.focus);
-          for (const k of ['nu', 'barn']) {
+          for (const k of ['bild']) {
             if (inp[k + 'Data']) { const f = saveImage(inp[k + 'Data']); deleteImage(s[k]); s[k] = f; }
             else if (inp['remove' + k]) { deleteImage(s[k]); s[k] = null; }
           }
@@ -479,7 +485,7 @@ module.exports = function createPersonalQuiz({ PUBLIC, json, codeOk, isLocal, jo
         }
         if (p === '/jul/api/staff/delete') {
           const i = db.staff.findIndex((x) => x.id === body.id);
-          if (i >= 0) { deleteImage(db.staff[i].nu); deleteImage(db.staff[i].barn); db.staff.splice(i, 1); saveDb(); }
+          if (i >= 0) { deleteImage(db.staff[i].bild); db.staff.splice(i, 1); saveDb(); }
           json(res, 200, staffForAdmin());
           return true;
         }
@@ -488,9 +494,9 @@ module.exports = function createPersonalQuiz({ PUBLIC, json, codeOk, isLocal, jo
           if (data.format !== 'personalquiz' || !Array.isArray(data.staff)) { json(res, 400, { error: 'Det här är ingen personalquiz-fil' }); return true; }
           const staff = data.staff.slice(0, 60).map((x) => ({
             id: newId(), name: clean(x.name, 30), statement: clean(x.statement, 120), focus: cleanFocus(x.focus),
-            nu: x.nu ? saveImage(x.nu) : null, barn: x.barn ? saveImage(x.barn) : null,
+            bild: (x.bild || x.barn || x.nu) ? saveImage(x.bild || x.barn || x.nu) : null,
           }));
-          for (const s of db.staff) { deleteImage(s.nu); deleteImage(s.barn); }
+          for (const s of db.staff) deleteImage(s.bild);
           db.staff = staff;
           saveDb();
           json(res, 200, staffForAdmin());

@@ -26,7 +26,7 @@
   .note { background: rgba(244,197,66,.12); border: 2px solid rgba(244,197,66,.4); border-radius: 14px; padding: 14px 16px; line-height: 1.5; }
   .note.red { background: rgba(214,40,57,.18); border-color: rgba(214,40,57,.6); }
 
-  .card { background: var(--card); border-radius: 18px; padding: 16px; display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 16px; border-left: 6px solid var(--gold); }
+  .card { background: var(--card); border-radius: 18px; padding: 16px; display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 16px; border-left: 6px solid var(--gold); }
   .card.incomplete { border-left-color: rgba(255,255,255,.25); }
   .card .head { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; }
   .card .head input { font-size: 22px; font-weight: 800; }
@@ -44,7 +44,7 @@
   .small { font-size: 14px; }
   .saved { color: var(--green); font-weight: 800; font-size: 14px; }
   .count { font-size: 13px; color: var(--muted); text-align: right; }
-  @media (max-width: 760px) { .card { grid-template-columns: 1fr 1fr; } .card .st { grid-column: 1 / -1; } }
+  @media (max-width: 640px) { .card { grid-template-columns: 1fr; } }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -78,11 +78,11 @@
     </div>
 
     <div class="note small">
-      <b>Så här gör du:</b> Fyll i ett kort per person: namn, en bild från idag, en barndomsbild och ett kort påstående.
-      Klicka på barndomsbilden för att välja vad som ska synas när bilden är inzoomad, t.ex. ett öga eller en mössa.
+      <b>Så här gör du:</b> Fyll i ett kort per person: namn, en bild (t.ex. en barndomsbild) och ett kort påstående.
+      Klicka på bilden för att välja vad som ska synas när den är inzoomad, t.ex. ett öga eller en mössa.
       Alla ändringar sparas direkt.<br>
       <b>Tips:</b> Skriv påståendet med enkla ord, gärna på en rad, till exempel <i>"Har sjungit i ett dansband"</i>.<br>
-      <b>Kom ihåg:</b> Fråga personalen om lov innan du använder deras barndomsbilder. Bilderna visas bara medan quizet pågår.
+      <b>Kom ihåg:</b> Fråga personalen om lov innan du använder deras bilder. En bild visas bara när dess egen fråga kommer i quizet.
     </div>
 
     <div id="cards" style="display:flex;flex-direction:column;gap:16px"></div>
@@ -141,12 +141,10 @@ function renderStatus() {
   const pill = (ok, txt) => `<span class="pill ${ok ? 'ok' : 'warn'}">${txt}</span>`;
   $('status').innerHTML =
     pill(r.staff >= 2, `👥 ${r.staff} personer`) +
-    pill(r.barn === r.staff && r.staff, `👶 ${r.barn} barndomsbilder`) +
+    pill(r.barn === r.staff && r.staff, `📷 ${r.barn} bilder`) +
     pill(r.statements === r.staff && r.staff, `💬 ${r.statements} påståenden`) +
-    pill(r.nu === r.staff && r.staff, `📷 ${r.nu} bilder idag`) +
     pill(r.ok, r.ok ? `✅ ${r.questions} frågor – klart att spela` : '⚠️ Inte klart än');
-  $('statusText').textContent = r.problems.join(' · ') ||
-    (r.nu < r.staff ? 'Personer utan bild från idag visas med sina initialer på svarsknapparna.' : '');
+  $('statusText').textContent = r.problems.join(' · ');
   $('lockedNote').hidden = !DATA.locked;
 }
 
@@ -176,13 +174,7 @@ function makeCard(s) {
       <button class="btn ghost small del" title="Ta bort">🗑</button>
     </div>
     <div class="slot">
-      <label class="t">📷 Bild idag</label>
-      <div class="pic nu"><span>Klicka för att välja bild</span></div>
-      <input type="file" accept="image/*" class="fileNu" hidden>
-      <button class="btn ghost small rmNu" hidden>Ta bort bild</button>
-    </div>
-    <div class="slot">
-      <label class="t">👶 Barndomsbild</label>
+      <label class="t">📷 Bild</label>
       <div class="pic barn"><span>Klicka för att välja bild</span></div>
       <input type="file" accept="image/*" class="fileBarn" hidden>
       <div class="row small"><button class="btn ghost small chBarn" hidden>Byt bild</button><button class="btn ghost small rmBarn" hidden>Ta bort</button></div>
@@ -192,9 +184,9 @@ function makeCard(s) {
       <textarea class="stmt" maxlength="120" placeholder="T.ex. Har sjungit i ett dansband"></textarea>
       <div class="count"></div>
       <div class="zoomwrap" hidden>
-        <label class="t small">🔍 Så här zoomar barndomsbilden ut</label>
+        <label class="t small">🔍 Så här zoomar bilden ut på tavlan</label>
         <div class="previews"></div>
-        <div class="muted small">Klicka på barndomsbilden för att flytta var den zoomar in.</div>
+        <div class="muted small">Klicka på bilden för att flytta var den zoomar in.</div>
       </div>
     </div>`;
   const id = s.id;
@@ -205,18 +197,14 @@ function makeCard(s) {
   name.onblur = () => { clearTimeout(t1); if (name.value !== person(id).name) save(id, { name: name.value }); };
   stmt.onblur = () => { clearTimeout(t2); if (stmt.value.replace(/\s+/g, ' ').trim() !== person(id).statement) save(id, { statement: stmt.value }); };
 
-  el.querySelector('.pic.nu').onclick = () => el.querySelector('.fileNu').click();
-  el.querySelector('.fileNu').onchange = (e) => upload(id, 'nu', e.target);
-  el.querySelector('.rmNu').onclick = () => save(id, { removenu: true });
-
   el.querySelector('.pic.barn').onclick = (e) => {
     const p = person(id);
-    if (!p.barn) return el.querySelector('.fileBarn').click();
+    if (!p.bild) return el.querySelector('.fileBarn').click();
     setFocusFromClick(el, id, e);
   };
   el.querySelector('.chBarn').onclick = () => el.querySelector('.fileBarn').click();
-  el.querySelector('.fileBarn').onchange = (e) => upload(id, 'barn', e.target);
-  el.querySelector('.rmBarn').onclick = () => { if (confirm('Ta bort barndomsbilden?')) save(id, { removebarn: true }); };
+  el.querySelector('.fileBarn').onchange = (e) => upload(id, 'bild', e.target);
+  el.querySelector('.rmBarn').onclick = () => { if (confirm('Ta bort bilden?')) save(id, { removebild: true }); };
   el.querySelector('.del').onclick = async () => {
     if (!confirm(`Ta bort ${person(id).name || 'personen'} helt?`)) return;
     try { DATA = await api('/jul/api/staff/delete', { id }); render(); backupSoon(); } catch (err) { setErr(err.message); }
@@ -234,11 +222,9 @@ async function updateCard(el, s) {
   if (document.activeElement !== name && name.value !== s.name) name.value = s.name;
   if (document.activeElement !== stmt && stmt.value !== s.statement) stmt.value = s.statement;
   updateCount(el);
-  el.classList.toggle('incomplete', !(s.name && s.nu && s.barn && s.statement));
-  el.querySelector('.rmNu').hidden = !s.nu;
-  el.querySelector('.chBarn').hidden = el.querySelector('.rmBarn').hidden = !s.barn;
-  await setPic(el.querySelector('.pic.nu'), s.nu, false);
-  await setPic(el.querySelector('.pic.barn'), s.barn, true);
+  el.classList.toggle('incomplete', !(s.name && s.bild && s.statement));
+  el.querySelector('.chBarn').hidden = el.querySelector('.rmBarn').hidden = !s.bild;
+  await setPic(el.querySelector('.pic.barn'), s.bild, true);
   drawFocus(el, s);
 }
 async function setPic(box, file, focus) {
@@ -270,13 +256,13 @@ function containBox(box, W, H) {
 }
 function drawFocus(el, s) {
   const wrap = el.querySelector('.zoomwrap');
-  const size = s.barn && imgSize.get(s.barn);
+  const size = s.bild && imgSize.get(s.bild);
   wrap.hidden = !size;
   if (!size) return;
   const box = el.querySelector('.pic.barn'), m = box.querySelector('.marker');
   const { k, ox, oy } = containBox(box, size.w, size.h);
   if (m) { m.style.left = (ox + s.focus[0] * size.w * k) + 'px'; m.style.top = (oy + s.focus[1] * size.h * k) + 'px'; }
-  const u = blobUrls.get(s.barn);
+  const u = blobUrls.get(s.bild);
   const prev = el.querySelector('.previews');
   if (!prev.children.length) prev.innerHTML = ZOOM.map((z, i) => `<div><div class="zoomprev"></div>Steg ${i + 1}</div>`).join('');
   [...prev.querySelectorAll('.zoomprev')].forEach((d, i) => {
@@ -287,7 +273,7 @@ function drawFocus(el, s) {
   });
 }
 function setFocusFromClick(el, id, e) {
-  const s = person(id), size = imgSize.get(s.barn);
+  const s = person(id), size = imgSize.get(s.bild);
   if (!size) return;
   const box = el.querySelector('.pic.barn'), rect = box.getBoundingClientRect();
   const { k, ox, oy } = containBox(box, size.w, size.h);
@@ -339,7 +325,7 @@ async function upload(id, kind, input) {
   try {
     const data = await shrink(f);
     const fields = { [kind + 'Data']: data };
-    if (kind === 'barn') fields.focus = [0.5, 0.4];
+    fields.focus = [0.5, 0.4];
     await save(id, fields);
   } catch (err) { setErr(err.message); }
 }

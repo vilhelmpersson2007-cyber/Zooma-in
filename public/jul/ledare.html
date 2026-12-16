@@ -136,7 +136,7 @@ function render() {
     main.textContent = '▶ Starta quizet'; main.disabled = !n || !d.ready.ok;
   } else if (d.phase === 'question') {
     const ans = d.players.filter((p) => p.answeredStage).length;
-    $('phase').textContent = `${d.q.type === 'barn' ? '👶' : '💬'} Fråga ${d.round + 1} av ${d.rounds}` + (d.q.type === 'barn' ? ` · bild ${d.stage + 1}/4` : '');
+    $('phase').textContent = `${d.q.type === 'barn' ? '📷' : '💬'} Fråga ${d.round + 1} av ${d.rounds}` + (d.q.type === 'barn' ? ` · bild ${d.stage + 1}/4` : '');
     $('detail').textContent = `${ans} av ${n} har svarat`;
     main.textContent = '⏭ Visa svaret nu';
   } else if (d.phase === 'reveal') {

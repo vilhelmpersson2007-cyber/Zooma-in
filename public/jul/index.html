@@ -34,8 +34,8 @@
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .opt { position: relative; font: inherit; color: #fff; border: 5px solid var(--oc); background: rgba(255,255,255,.1); border-radius: 20px; padding: 10px 8px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; transition: transform .1s, opacity .3s; }
   .opt:active { transform: scale(.96); }
-  .opt .ph { width: 62%; max-width: 128px; aspect-ratio: 1; border-radius: 14px; object-fit: cover; font-size: 40px; }
-  .opt .nm { font-size: 21px; font-weight: 900; line-height: 1.1; overflow-wrap: anywhere; }
+  .opt { min-height: 30vw; justify-content: center; }
+  .opt .nm { font-size: 26px; font-weight: 900; line-height: 1.1; overflow-wrap: anywhere; }
   .opt .shape { position: absolute; top: -10px; left: -10px; font-size: 16px; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
   .opt:disabled { cursor: default; }
   .opt.tried { opacity: .3; }
@@ -169,9 +169,6 @@ $('grid').addEventListener('click', async (e) => {
   try { await post('/jul/api/answer', { id, option: +b.dataset.i }); } catch (err) { render(S); }
 });
 
-function photo(o, i) {
-  return o.img ? `<img class="ph" src="${o.img}" alt="">` : `<div class="ph avatar-fallback o${i}">${esc(initials(o.name))}</div>`;
-}
 
 function render(d) {
   const prev = S; S = d;
@@ -203,8 +200,8 @@ function renderQuestion(d, prev) {
   const key = 'r' + d.round;
   if (gridKey !== key) {
     gridKey = key;
-    $('qText').innerHTML = barn ? '<div class="qtitle">👶 Vem är barnet på tavlan?</div>' : `<div class="stmt">”${esc(q.statement)}”</div>`;
-    $('grid').innerHTML = q.options.map((o, i) => `<button class="opt o${i}" data-i="${i}"><span class="shape">${SHAPES[i]}</span>${photo(o, i)}<span class="nm">${esc(o.name)}</span></button>`).join('');
+    $('qText').innerHTML = barn ? '<div class="qtitle">📷 Vem är det på tavlan?</div>' : `<div class="stmt">”${esc(q.statement)}”</div>`;
+    $('grid').innerHTML = q.options.map((o, i) => `<button class="opt o${i}" data-i="${i}"><span class="shape">${SHAPES[i]}</span><span class="nm">${esc(o.name)}</span></button>`).join('');
     vibrate(80);
   }
   // knapparnas läge
@@ -244,8 +241,9 @@ function renderReveal(d, prev) {
   show('vReveal');
   gridKey = '';
   const q = d.q, m = d.mine;
-  $('rIntro').textContent = q.type === 'barn' ? 'Barnet på bilden var…' : 'Det var…';
-  $('rPic').innerHTML = q.nu ? `<img src="${q.nu}" alt="">` : esc(initials(q.name));
+  $('rIntro').textContent = 'Det var…';
+  $('rPic').style.display = q.type === 'barn' && q.bild ? '' : 'none';
+  if (q.type === 'barn' && q.bild) $('rPic').innerHTML = `<img src="${q.bild}" alt="">`;
   $('rName').textContent = q.options[q.correct].name;
   const fb = $('rFb');
   if (m.correct) { fb.className = 'fb good'; fb.innerHTML = `⭐ Du hade rätt!<small>+${m.roundPoints} poäng</small>`; }
