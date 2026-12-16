@@ -7,34 +7,41 @@ Byggs som ett **eget läge** i samma app som Zooma In! (Zooma In! finns kvar som
 
 - [x] Spelsätt: storbild (projektor/TV) + elevernas mobiler via QR-kod
 - [x] Frågetyper: *Barndomsbild – vem är det?* och *Vem sa/gjorde detta?*
-- [x] Omfattning: en klass (~25–30 elever), 15–20 min, 12–15 frågor
+- [x] Omfattning: en klass, 15–20 min, ca 12–14 frågor (t.ex. 9 barndomsbilder + 4–5 "Vem sa/gjorde detta?")
 - [x] Innehåll läggs in via en enkel adminsida
 - [x] Eleverna svarar med **knappar med lärarnamn** (4 alternativ), ingen fritext
 - [x] Zooma In! behålls – personalquizet blir ett eget läge
 
-## Öppna frågor
+- [x] Personal: **9 st**
+- [x] Målgrupp: **årskurs 1–4 på anpassat gymnasium**
 
-- [ ] Ungefär hur många i personalen är med? (påverkar val av felalternativ)
-- [ ] Vilken årskurs? (påverkar textstorlek och svårighetsgrad)
+## Anpassningar för målgruppen
+- **Bild + namn på svarsknapparna** (lärarens foto idag), så att den som läser långsamt kan svara med hjälp av bilden.
+- **Stor text, enkel svenska**, korta påståenden (helst en rad).
+- **Lugnt tempo**: längre svarstid (ca 30 s per fråga, 15 s per zoomsteg), ingen stressig nedräkning med ljud.
+- **Snäll återkoppling**: fel svar visar "Nästan! Prova igen vid nästa bild" – aldrig rött kryss eller "FEL".
+- **Ingen blir nolla**: alla får 1 poäng för att de svarat, så alla syns på topplistan.
+- **Läraren styr tempot**: knapp för "nästa fråga" i stället för att allt rullar på automatiskt, så att man kan prata och skratta mellan frågorna.
+- Tydliga färger och stora knappar (fungerar även för den som har svårt med finmotorik).
 
 ## Frågetyper
 
 ### 1. 👶 Barndomsbild – vem är det?
-- Barndomsbild visas inzoomad och zoomar ut stegvis (t.ex. var 10:e sekund) – samma mekanik som Zooma In!.
+- Barndomsbild visas inzoomad och zoomar ut stegvis (ca 15 s per steg, 4 steg) – samma mekanik som Zooma In!.
 - Eleven väljer bland 4 namnknappar. En gissning per zoomnivå (fel → vänta på nästa zoom).
-- Poäng efter zoomnivå: 10 / 8 / 6 / 4 / 2.
+- Poäng efter zoomnivå: 10 / 7 / 4 / 2 (+1 för att man svarat).
 - Avslöjande: barndomsbilden visas bredvid bild på läraren idag.
 
 ### 2. 🤔 Vem sa/gjorde detta?
 - Ett påstående visas, t.ex. *"Har sjungit i ett dansband"*.
-- Eleven väljer bland 4 namnknappar. En gissning.
-- Poäng efter svarstid (snabbare rätt svar = fler poäng).
+- Eleven väljer bland 4 namnknappar (bild + namn). En gissning.
+- Rätt svar = 5 poäng (ingen tidsbonus, för att undvika stress) – kan ändras.
 - Avslöjande: rätt lärare visas med bild.
 
 ## Spelflöde
 1. Lobby med QR-kod – eleverna skriver in sitt namn.
 2. 12–15 frågor, blandade typer.
-3. Topplista efter var 3:e fråga.
+3. Topplista efter var 3:e fråga (topp 5 + "alla har poäng").
 4. Final med prispall och konfetti (finns redan).
 5. Julig design: snöfall, röda/gröna färger.
 
@@ -57,4 +64,4 @@ Byggs som ett **eget läge** i samma app som Zooma In! (Zooma In! finns kvar som
 5. [ ] Mobilvy: namnknappar
 6. [ ] Julig design
 7. [ ] Val av läge (Zooma In! / Personalquiz) i ledarvyn
-8. [ ] Testa med ~30 simulerade spelare
+8. [ ] Testa med ~15 simulerade spelare, både mobil och projektor
