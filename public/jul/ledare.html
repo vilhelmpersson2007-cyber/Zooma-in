@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d2e">
+<title>Personalquiz – ledare</title>
+<link rel="stylesheet" href="/jul/jul.css">
+<style>
+  main { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; padding: 22px; display: flex; flex-direction: column; gap: 16px; min-height: 100dvh; }
+  h1 { font-size: 28px; }
+  h1 small { display: block; font-size: 14px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; text-shadow: none; }
+  .view { display: none; flex-direction: column; gap: 16px; }
+  .view.on { display: flex; }
+  input { font: inherit; font-size: 28px; padding: 16px; border-radius: 16px; border: 3px solid rgba(255,255,255,.2); background: rgba(0,0,0,.25); color: #fff; outline: none; width: 100%; text-align: center; letter-spacing: .2em; }
+  .btn { width: 100%; }
+  .btn.big { font-size: 28px; padding: 26px; }
+  .btn.ghost { font-size: 17px; padding: 14px; }
+  .btn.danger { background: rgba(214,40,57,.2); color: #ffb3bb; box-shadow: none; font-size: 16px; padding: 12px; }
+  .err { color: #ff9b9b; text-align: center; font-weight: 800; min-height: 22px; }
+  .status { background: var(--card); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .status .phase { font-size: 24px; font-weight: 900; }
+  .status .detail { color: var(--muted); font-size: 16px; }
+  .bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; margin-top: 6px; }
+  .bar div { height: 100%; background: var(--gold); }
+  .players { display: flex; flex-direction: column; gap: 8px; }
+  .prow { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.06); border-radius: 12px; padding: 10px 12px; font-weight: 800; border-left: 5px solid var(--c); }
+  .prow .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .prow .off { color: var(--muted); font-weight: 600; font-size: 13px; }
+  .prow .x { background: none; border: 0; color: var(--muted); font-size: 18px; padding: 4px 8px; cursor: pointer; }
+  .section { color: var(--muted); font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; margin-top: 6px; }
+  .links { color: var(--muted); font-size: 15px; text-align: center; line-height: 1.7; }
+  .links a { color: var(--gold); }
+  .warn { background: rgba(214,40,57,.25); border-radius: 14px; padding: 12px 14px; }
+  .conn { position: fixed; top: 0; left: 0; right: 0; background: var(--red); text-align: center; padding: 6px; font-weight: 800; font-size: 14px; display: none; z-index: 5; }
+</style>
+</head>
+<body>
+<div class="conn" id="conn">Tappade kontakten… försöker igen</div>
+<main>
+  <h1 class="logo"><small>Personalquiz</small>🎄 Ledarkontroll</h1>
+
+  <section class="view" id="vLogin">
+    <div class="links">Skriv ledarkoden.</div>
+    <form id="loginForm" style="display:flex;flex-direction:column;gap:14px">
+      <input id="code" inputmode="numeric" autocomplete="off" placeholder="Kod" maxlength="20">
+      <button type="submit" class="btn">Logga in</button>
+    </form>
+    <div class="err" id="loginErr"></div>
+  </section>
+
+  <section class="view" id="vMain">
+    <div class="status">
+      <div class="phase" id="phase">–</div>
+      <div class="detail" id="detail"></div>
+      <div class="bar" id="barWrap" style="display:none"><div id="bar"></div></div>
+    </div>
+    <div class="warn" id="notready" style="display:none"></div>
+    <button class="btn big" id="mainBtn">▶ Starta quizet</button>
+    <div class="err" id="actErr"></div>
+
+    <div class="section" id="plTitle">Elever</div>
+    <div class="players" id="players"></div>
+
+    <div class="section">Övrigt</div>
+    <a class="btn ghost" href="/jul/admin" style="text-align:center;text-decoration:none">🛠️ Lägg in / ändra personal</a>
+    <button class="btn danger" id="lobbyBtn">↩ Avbryt och gå till lobbyn</button>
+    <button class="btn danger" id="clearBtn">🗑 Ta bort alla elever</button>
+    <div class="links">
+      Projektorn: <b id="tvUrl"></b><br>
+      Eleverna: <b id="plUrl"></b><br>
+      <a href="/ledare">🔍 Zooma In!-ledare</a> · <a href="#" id="logout">Logga ut</a>
+    </div>
+  </section>
+</main>
+<script src="/jul/jul.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+let code = localStorage.getItem('zoomaInLedarkod') || '';
+let S = null, offset = 0, es = null;
+$('tvUrl').textContent = location.host + '/jul/tv';
+$('plUrl').textContent = location.host + '/jul';
+
+async function host(action, extra = {}) {
+  $('actErr').textContent = '';
+  try {
+    const r = await fetch('/jul/api/host', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-kod': code }, body: JSON.stringify({ action, ...extra }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      if (r.status === 403 || r.status === 429) { logout(); $('loginErr').textContent = j.error || 'Fel kod'; }
+      else $('actErr').textContent = j.error || 'Något gick fel';
+      return false;
+    }
+    return true;
+  } catch (e) { $('actErr').textContent = 'Kunde inte nå servern'; return false; }
+}
+$('loginForm').onsubmit = async (e) => {
+  e.preventDefault();
+  code = $('code').value.trim();
+  if (await host('check')) { localStorage.setItem('zoomaInLedarkod', code); start(); }
+};
+function logout() {
+  localStorage.removeItem('zoomaInLedarkod'); code = '';
+  if (es) es.close(); es = null;
+  $('vMain').classList.remove('on'); $('vLogin').classList.add('on');
+}
+$('logout').onclick = (e) => { e.preventDefault(); logout(); };
+function start() {
+  $('loginErr').textContent = '';
+  $('vLogin').classList.remove('on'); $('vMain').classList.add('on');
+  if (es) es.close();
+  es = new EventSource('/jul/events?role=tv');
+  es.onmessage = (e) => { $('conn').style.display = 'none'; const d = JSON.parse(e.data); offset = d.now - Date.now(); S = d; render(); };
+  es.onerror = () => { $('conn').style.display = 'block'; };
+}
+$('mainBtn').onclick = () => { if (S) host(S.phase === 'lobby' ? 'start' : 'next'); };
+$('lobbyBtn').onclick = () => { if (confirm('Avbryta quizet och gå tillbaka till lobbyn? Poängen nollställs.')) host('lobby'); };
+$('clearBtn').onclick = () => { if (confirm('Ta bort alla elever?')) host('clear'); };
+$('players').onclick = (e) => {
+  const b = e.target.closest('.x'); if (!b) return;
+  if (confirm('Ta bort ' + b.dataset.name + '?')) host('kick', { id: b.dataset.id });
+};
+
+function render() {
+  const d = S, n = d.players.length, main = $('mainBtn');
+  const last = d.round + 1 >= d.rounds;
+  $('clearBtn').style.display = d.phase === 'lobby' ? '' : 'none';
+  $('lobbyBtn').style.display = d.phase === 'lobby' ? 'none' : '';
+  $('notready').style.display = d.phase === 'lobby' && !d.ready.ok ? '' : 'none';
+  $('notready').innerHTML = '⚠️ ' + esc(d.ready.problems.join(' · ')) + ' – <a href="/jul/admin" style="color:#fff">gå till adminsidan</a>';
+  main.disabled = false;
+  if (d.phase === 'lobby') {
+    $('phase').textContent = '⏳ Väntar på elever';
+    $('detail').textContent = (n ? `${n} elever har gått med` : 'Be eleverna skanna QR-koden på tavlan') + ` · ${d.ready.questions} frågor klara`;
+    main.textContent = '▶ Starta quizet'; main.disabled = !n || !d.ready.ok;
+  } else if (d.phase === 'question') {
+    const ans = d.players.filter((p) => p.answeredStage).length;
+    $('phase').textContent = `${d.q.type === 'barn' ? '👶' : '💬'} Fråga ${d.round + 1} av ${d.rounds}` + (d.q.type === 'barn' ? ` · bild ${d.stage + 1}/4` : '');
+    $('detail').textContent = `${ans} av ${n} har svarat`;
+    main.textContent = '⏭ Visa svaret nu';
+  } else if (d.phase === 'reveal') {
+    const ok = d.players.filter((p) => p.correct).length;
+    $('phase').textContent = `✅ Svaret: ${d.q.options[d.q.correct].name}`;
+    $('detail').textContent = `${ok} av ${n} hade rätt · prata gärna en stund, tryck sedan vidare`;
+    const board = !last && (d.round + 1) % d.leaderboardEvery === 0;
+    main.textContent = last ? '🏆 Visa vinnaren' : board ? '⭐ Visa ställningen' : '⏭ Nästa fråga';
+  } else if (d.phase === 'leaderboard') {
+    $('phase').textContent = '⭐ Ställningen visas';
+    $('detail').textContent = `${d.round + 1} av ${d.rounds} frågor klara`;
+    main.textContent = '⏭ Nästa fråga';
+  } else if (d.phase === 'final') {
+    const top = d.players[0];
+    $('phase').textContent = '🏆 Quizet är slut';
+    $('detail').textContent = top ? `Vinnare: ${top.name} med ${top.score} poäng` : '';
+    main.textContent = '🔁 Till lobbyn (samma elever)';
+  }
+  $('plTitle').textContent = `Elever (${n})`;
+  $('players').innerHTML = d.players.map((p) => `<div class="prow" style="--c:${p.color}">
+    <span>${p.emoji}</span><span class="nm">${esc(p.name)} ${p.connected ? '' : '<span class="off">(frånkopplad)</span>'}</span>
+    ${d.phase === 'question' && p.answeredStage ? '<span>✋</span>' : ''}<span>${p.score} p</span>
+    <button class="x" data-id="${p.id}" data-name="${esc(p.name)}">✕</button></div>`).join('');
+}
+
+setInterval(() => {
+  const w = $('barWrap');
+  if (S && S.phase === 'question') { w.style.display = ''; $('bar').style.width = Math.max(0, (S.stageEndsAt - Date.now() - offset) / (S.q.stageSeconds * 10)) + '%'; }
+  else w.style.display = 'none';
+}, 250);
+
+if (code || LOCAL) host('check').then((ok) => (ok ? start() : $('vLogin').classList.add('on')));
+else $('vLogin').classList.add('on');
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+/* 🎄 Gemensam julstil för personalquizet */
+:root {
+  --bg1: #0f3d2e; --bg2: #051a13; --red: #d62839; --red-d: #8f1424; --gold: #f4c542; --gold-d: #a8811a;
+  --green: #3ddc84; --snow: #ffffff; --muted: #b8d4c8; --card: rgba(255,255,255,.08);
+  /* svarsalternativens färger + former (fungerar även för färgblinda) */
+  --o0: #e63946; --o1: #2f80ed; --o2: #f4a300; --o3: #2bb673;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; color: #fff; background: radial-gradient(ellipse at 30% 10%, #1d6b4f 0%, var(--bg1) 40%, var(--bg2) 100%) fixed;
+  font-family: "Segoe UI", "Trebuchet MS", system-ui, -apple-system, Roboto, sans-serif; }
+#snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.wrap { position: relative; z-index: 1; }
+.logo { margin: 0; font-weight: 900; letter-spacing: .02em; color: #fff; text-shadow: 0 .08em 0 var(--red-d), 0 .2em .5em rgba(0,0,0,.4); }
+.logo .gold { color: var(--gold); }
+.btn { font: inherit; cursor: pointer; border: 0; border-radius: 16px; padding: 16px 22px; font-weight: 900; font-size: 22px; color: #3a2400; background: var(--gold); box-shadow: 0 5px 0 var(--gold-d); }
+.btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--gold-d); }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn.red { background: var(--red); color: #fff; box-shadow: 0 5px 0 var(--red-d); }
+.btn.ghost { background: rgba(255,255,255,.12); color: #fff; box-shadow: none; }
+.shape { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; color: #fff; font-weight: 900; flex-shrink: 0; }
+.o0 { --oc: var(--o0); } .o1 { --oc: var(--o1); } .o2 { --oc: var(--o2); } .o3 { --oc: var(--o3); }
+.shape { background: var(--oc); }
+.avatar-fallback { display: grid; place-items: center; background: var(--oc, #345); color: #fff; font-weight: 900; }

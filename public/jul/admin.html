@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personalquiz – lägg in personal</title>
+<link rel="stylesheet" href="/jul/jul.css">
+<style>
+  body { min-height: 100vh; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 18px 80px; display: flex; flex-direction: column; gap: 18px; }
+  h1 { font-size: 34px; }
+  h1 small { display: block; font-size: 15px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; text-shadow: none; }
+  .box { background: var(--card); border-radius: 18px; padding: 18px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .muted { color: var(--muted); }
+  input[type=text], input[type=password], textarea { font: inherit; font-size: 18px; padding: 12px 14px; border-radius: 12px; border: 2px solid rgba(255,255,255,.2); background: rgba(0,0,0,.25); color: #fff; outline: none; width: 100%; }
+  input:focus, textarea:focus { border-color: var(--gold); }
+  textarea { resize: vertical; min-height: 64px; }
+  .btn { font-size: 17px; padding: 12px 18px; }
+  .btn.small { font-size: 15px; padding: 8px 12px; box-shadow: none; }
+  .status { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pill { padding: 8px 14px; border-radius: 99px; background: rgba(255,255,255,.1); font-weight: 800; }
+  .pill.ok { background: rgba(61,220,132,.2); color: var(--green); }
+  .pill.warn { background: rgba(244,197,66,.18); color: var(--gold); }
+  .err { color: #ff8c8c; font-weight: 800; min-height: 1.2em; }
+  .note { background: rgba(244,197,66,.12); border: 2px solid rgba(244,197,66,.4); border-radius: 14px; padding: 14px 16px; line-height: 1.5; }
+  .note.red { background: rgba(214,40,57,.18); border-color: rgba(214,40,57,.6); }
+
+  .card { background: var(--card); border-radius: 18px; padding: 16px; display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 16px; border-left: 6px solid var(--gold); }
+  .card.incomplete { border-left-color: rgba(255,255,255,.25); }
+  .card .head { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; }
+  .card .head input { font-size: 22px; font-weight: 800; }
+  .slot { display: flex; flex-direction: column; gap: 8px; }
+  .slot label.t { font-weight: 800; }
+  .pic { position: relative; aspect-ratio: 1; border-radius: 14px; background: rgba(0,0,0,.3); border: 2px dashed rgba(255,255,255,.25); display: grid; place-items: center; text-align: center; color: var(--muted); cursor: pointer; overflow: hidden; font-size: 15px; padding: 8px; }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pic.has { border-style: solid; border-color: rgba(255,255,255,.15); padding: 0; }
+  .pic.focus { cursor: crosshair; }
+  .pic.focus img { object-fit: contain; background: #000; }
+  .marker { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 3px solid var(--gold); border-radius: 50%; box-shadow: 0 0 0 3px rgba(0,0,0,.5); pointer-events: none; }
+  .zoomprev { width: 100%; aspect-ratio: 1; border-radius: 12px; background-color: #000; background-repeat: no-repeat; }
+  .previews { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .previews div { font-size: 12px; text-align: center; color: var(--muted); }
+  .small { font-size: 14px; }
+  .saved { color: var(--green); font-weight: 800; font-size: 14px; }
+  .count { font-size: 13px; color: var(--muted); text-align: right; }
+  @media (max-width: 760px) { .card { grid-template-columns: 1fr 1fr; } .card .st { grid-column: 1 / -1; } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap"><main>
+  <h1 class="logo"><small>Personalquiz</small>🎄 Lägg in personal</h1>
+
+  <section id="vLogin" class="box" hidden>
+    <p>Skriv ledarkoden (samma som för Zooma In!).</p>
+    <form id="loginForm" class="row">
+      <input id="code" type="password" placeholder="Ledarkod" style="max-width:220px" autocomplete="off">
+      <button class="btn">Logga in</button>
+    </form>
+    <div class="err" id="loginErr"></div>
+  </section>
+
+  <section id="vMain" hidden style="display:flex;flex-direction:column;gap:18px">
+    <div class="note red" id="restoreNote" hidden></div>
+    <div class="note red" id="lockedNote" hidden>⏳ Quizet pågår just nu. Gå tillbaka till lobbyn på ledarsidan innan du ändrar något.</div>
+
+    <div class="box" style="display:flex;flex-direction:column;gap:12px">
+      <div class="status" id="status"></div>
+      <div class="muted small" id="statusText"></div>
+      <div class="row">
+        <button class="btn" id="addBtn">➕ Lägg till person</button>
+        <button class="btn ghost" id="exportBtn">💾 Spara quizet som fil</button>
+        <label class="btn ghost">📂 Läs in från fil<input type="file" id="importFile" accept=".json,application/json" hidden></label>
+        <a class="btn ghost" href="/jul/ledare" style="text-decoration:none">🎮 Till ledarsidan</a>
+      </div>
+      <div class="err" id="err"></div>
+    </div>
+
+    <div class="note small">
+      <b>Så här gör du:</b> Fyll i ett kort per person: namn, en bild från idag, en barndomsbild och ett kort påstående.
+      Klicka på barndomsbilden för att välja vad som ska synas när bilden är inzoomad, t.ex. ett öga eller en mössa.
+      Alla ändringar sparas direkt.<br>
+      <b>Tips:</b> Skriv påståendet med enkla ord, gärna på en rad, till exempel <i>"Har sjungit i ett dansband"</i>.<br>
+      <b>Kom ihåg:</b> Fråga personalen om lov innan du använder deras barndomsbilder. Bilderna visas bara medan quizet pågår.
+    </div>
+
+    <div id="cards" style="display:flex;flex-direction:column;gap:16px"></div>
+  </section>
+</main></div>
+
+<script src="/jul/jul.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+let code = localStorage.getItem('zoomaInLedarkod') || '';
+let DATA = null;
+const blobUrls = new Map(); // filnamn -> objectURL
+const imgSize = new Map();  // filnamn -> {w,h}
+
+// ---------- server ----------
+async function api(path, body) {
+  const opt = { headers: { 'x-kod': code } };
+  if (body !== undefined) { opt.method = 'POST'; opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+  const r = await fetch(path, opt);
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 403 || r.status === 429) { showLogin(j.error); throw new Error(j.error || 'Fel kod'); }
+  if (!r.ok) throw new Error(j.error || 'Något gick fel');
+  return j;
+}
+function setErr(m) { $('err').textContent = m || ''; }
+
+async function picUrl(file) {
+  if (!file) return null;
+  if (blobUrls.has(file)) return blobUrls.get(file);
+  const r = await fetch('/jul/bild/' + file, { headers: { 'x-kod': code } });
+  if (!r.ok) return null;
+  const u = URL.createObjectURL(await r.blob());
+  blobUrls.set(file, u);
+  return u;
+}
+
+// ---------- inloggning ----------
+function showLogin(msg) { $('vMain').hidden = true; $('vLogin').hidden = false; $('loginErr').textContent = msg || ''; }
+$('loginForm').onsubmit = async (e) => {
+  e.preventDefault();
+  code = $('code').value.trim();
+  try { await load(); localStorage.setItem('zoomaInLedarkod', code); } catch (err) { $('loginErr').textContent = err.message; }
+};
+
+async function load() {
+  DATA = await api('/jul/api/staff');
+  $('vLogin').hidden = true; $('vMain').hidden = false;
+  render();
+  checkBackup();
+}
+
+// ---------- rendering ----------
+function renderStatus() {
+  const r = DATA.ready;
+  const pill = (ok, txt) => `<span class="pill ${ok ? 'ok' : 'warn'}">${txt}</span>`;
+  $('status').innerHTML =
+    pill(r.staff >= 2, `👥 ${r.staff} personer`) +
+    pill(r.barn === r.staff && r.staff, `👶 ${r.barn} barndomsbilder`) +
+    pill(r.statements === r.staff && r.staff, `💬 ${r.statements} påståenden`) +
+    pill(r.nu === r.staff && r.staff, `📷 ${r.nu} bilder idag`) +
+    pill(r.ok, r.ok ? `✅ ${r.questions} frågor – klart att spela` : '⚠️ Inte klart än');
+  $('statusText').textContent = r.problems.join(' · ') ||
+    (r.nu < r.staff ? 'Personer utan bild från idag visas med sina initialer på svarsknapparna.' : '');
+  $('lockedNote').hidden = !DATA.locked;
+}
+
+function render() {
+  renderStatus();
+  const cards = $('cards');
+  const ids = DATA.staff.map((s) => s.id);
+  // ta bort kort som inte finns längre
+  for (const el of [...cards.children]) if (!ids.includes(el.dataset.id)) el.remove();
+  DATA.staff.forEach((s, i) => {
+    let el = cards.querySelector(`[data-id="${s.id}"]`);
+    if (!el) { el = makeCard(s); cards.appendChild(el); }
+    updateCard(el, s);
+  });
+  if (!DATA.staff.length) cards.innerHTML = '<div class="box muted">Ingen personal inlagd än. Klicka på <b>➕ Lägg till person</b>.</div>';
+  else { const e = cards.querySelector('.box.muted'); if (e) e.remove(); }
+}
+
+function makeCard(s) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.dataset.id = s.id;
+  el.innerHTML = `
+    <div class="head">
+      <input type="text" class="name" placeholder="Namn, t.ex. Anna eller Lärar-Kalle" maxlength="30">
+      <span class="saved" hidden>✓ Sparat</span>
+      <button class="btn ghost small del" title="Ta bort">🗑</button>
+    </div>
+    <div class="slot">
+      <label class="t">📷 Bild idag</label>
+      <div class="pic nu"><span>Klicka för att välja bild</span></div>
+      <input type="file" accept="image/*" class="fileNu" hidden>
+      <button class="btn ghost small rmNu" hidden>Ta bort bild</button>
+    </div>
+    <div class="slot">
+      <label class="t">👶 Barndomsbild</label>
+      <div class="pic barn"><span>Klicka för att välja bild</span></div>
+      <input type="file" accept="image/*" class="fileBarn" hidden>
+      <div class="row small"><button class="btn ghost small chBarn" hidden>Byt bild</button><button class="btn ghost small rmBarn" hidden>Ta bort</button></div>
+    </div>
+    <div class="slot st">
+      <label class="t">💬 Påstående (vem sa/gjorde detta?)</label>
+      <textarea class="stmt" maxlength="120" placeholder="T.ex. Har sjungit i ett dansband"></textarea>
+      <div class="count"></div>
+      <div class="zoomwrap" hidden>
+        <label class="t small">🔍 Så här zoomar barndomsbilden ut</label>
+        <div class="previews"></div>
+        <div class="muted small">Klicka på barndomsbilden för att flytta var den zoomar in.</div>
+      </div>
+    </div>`;
+  const id = s.id;
+  const name = el.querySelector('.name'), stmt = el.querySelector('.stmt');
+  let t1, t2;
+  name.oninput = () => { clearTimeout(t1); t1 = setTimeout(() => save(id, { name: name.value }), 600); };
+  stmt.oninput = () => { updateCount(el); clearTimeout(t2); t2 = setTimeout(() => save(id, { statement: stmt.value }), 800); };
+  name.onblur = () => { clearTimeout(t1); if (name.value !== person(id).name) save(id, { name: name.value }); };
+  stmt.onblur = () => { clearTimeout(t2); if (stmt.value.replace(/\s+/g, ' ').trim() !== person(id).statement) save(id, { statement: stmt.value }); };
+
+  el.querySelector('.pic.nu').onclick = () => el.querySelector('.fileNu').click();
+  el.querySelector('.fileNu').onchange = (e) => upload(id, 'nu', e.target);
+  el.querySelector('.rmNu').onclick = () => save(id, { removenu: true });
+
+  el.querySelector('.pic.barn').onclick = (e) => {
+    const p = person(id);
+    if (!p.barn) return el.querySelector('.fileBarn').click();
+    setFocusFromClick(el, id, e);
+  };
+  el.querySelector('.chBarn').onclick = () => el.querySelector('.fileBarn').click();
+  el.querySelector('.fileBarn').onchange = (e) => upload(id, 'barn', e.target);
+  el.querySelector('.rmBarn').onclick = () => { if (confirm('Ta bort barndomsbilden?')) save(id, { removebarn: true }); };
+  el.querySelector('.del').onclick = async () => {
+    if (!confirm(`Ta bort ${person(id).name || 'personen'} helt?`)) return;
+    try { DATA = await api('/jul/api/staff/delete', { id }); render(); backupSoon(); } catch (err) { setErr(err.message); }
+  };
+  return el;
+}
+const person = (id) => DATA.staff.find((s) => s.id === id) || {};
+function updateCount(el) {
+  const n = el.querySelector('.stmt').value.length;
+  el.querySelector('.count').textContent = n > 60 ? `${n} tecken – försök korta lite` : `${n} tecken`;
+}
+
+async function updateCard(el, s) {
+  const name = el.querySelector('.name'), stmt = el.querySelector('.stmt');
+  if (document.activeElement !== name && name.value !== s.name) name.value = s.name;
+  if (document.activeElement !== stmt && stmt.value !== s.statement) stmt.value = s.statement;
+  updateCount(el);
+  el.classList.toggle('incomplete', !(s.name && s.nu && s.barn && s.statement));
+  el.querySelector('.rmNu').hidden = !s.nu;
+  el.querySelector('.chBarn').hidden = el.querySelector('.rmBarn').hidden = !s.barn;
+  await setPic(el.querySelector('.pic.nu'), s.nu, false);
+  await setPic(el.querySelector('.pic.barn'), s.barn, true);
+  drawFocus(el, s);
+}
+async function setPic(box, file, focus) {
+  if (box.dataset.file === (file || '')) return;
+  box.dataset.file = file || '';
+  box.classList.toggle('has', !!file);
+  box.classList.toggle('focus', !!file && focus);
+  if (!file) { box.innerHTML = '<span>Klicka för att välja bild</span>'; return; }
+  const u = await picUrl(file);
+  box.innerHTML = `<img src="${u}" alt="">` + (focus ? '<div class="marker"></div>' : '');
+  const im = box.querySelector('img');
+  await (im.decode ? im.decode().catch(() => {}) : null);
+  imgSize.set(file, { w: im.naturalWidth || 1, h: im.naturalHeight || 1 });
+}
+
+// Samma beräkning som på projektorn: kvadratiskt utsnitt runt fokuspunkten
+const ZOOM = [5, 3, 1.8, 1];
+function viewRect(W, H, f, z) {
+  const s = Math.min(W, H) / z;
+  let x = f[0] * W - s / 2, y = f[1] * H - s / 2;
+  x = Math.max(0, Math.min(W - s, x)); y = Math.max(0, Math.min(H - s, y));
+  if (z <= 1.0001) { x = (W - s) / 2; y = (H - s) / 2; }
+  return { x, y, s };
+}
+// Var på rutan (object-fit: contain) en punkt i bilden hamnar
+function containBox(box, W, H) {
+  const B = box.clientWidth, k = Math.min(B / W, B / H);
+  return { k, ox: (B - W * k) / 2, oy: (B - H * k) / 2 };
+}
+function drawFocus(el, s) {
+  const wrap = el.querySelector('.zoomwrap');
+  const size = s.barn && imgSize.get(s.barn);
+  wrap.hidden = !size;
+  if (!size) return;
+  const box = el.querySelector('.pic.barn'), m = box.querySelector('.marker');
+  const { k, ox, oy } = containBox(box, size.w, size.h);
+  if (m) { m.style.left = (ox + s.focus[0] * size.w * k) + 'px'; m.style.top = (oy + s.focus[1] * size.h * k) + 'px'; }
+  const u = blobUrls.get(s.barn);
+  const prev = el.querySelector('.previews');
+  if (!prev.children.length) prev.innerHTML = ZOOM.map((z, i) => `<div><div class="zoomprev"></div>Steg ${i + 1}</div>`).join('');
+  [...prev.querySelectorAll('.zoomprev')].forEach((d, i) => {
+    const P = d.clientWidth || 80, r = viewRect(size.w, size.h, s.focus, ZOOM[i]), q = P / r.s;
+    d.style.backgroundImage = `url(${u})`;
+    d.style.backgroundSize = `${size.w * q}px ${size.h * q}px`;
+    d.style.backgroundPosition = `${-r.x * q}px ${-r.y * q}px`;
+  });
+}
+function setFocusFromClick(el, id, e) {
+  const s = person(id), size = imgSize.get(s.barn);
+  if (!size) return;
+  const box = el.querySelector('.pic.barn'), rect = box.getBoundingClientRect();
+  const { k, ox, oy } = containBox(box, size.w, size.h);
+  const fx = (e.clientX - rect.left - ox) / (size.w * k), fy = (e.clientY - rect.top - oy) / (size.h * k);
+  if (fx < 0 || fx > 1 || fy < 0 || fy > 1) return;
+  s.focus = [Math.round(fx * 1000) / 1000, Math.round(fy * 1000) / 1000];
+  drawFocus(el, s);
+  clearTimeout(el._ft); el._ft = setTimeout(() => save(id, { focus: s.focus }), 400);
+}
+addEventListener('resize', () => { if (DATA) for (const s of DATA.staff) { const el = document.querySelector(`.card[data-id="${s.id}"]`); if (el) drawFocus(el, s); } });
+
+// ---------- spara ----------
+async function save(id, fields) {
+  setErr('');
+  try {
+    const j = await api('/jul/api/staff', { person: { id, ...fields } });
+    DATA = j; render();
+    const el = document.querySelector(`.card[data-id="${j.person.id}"]`);
+    if (el) { const b = el.querySelector('.saved'); b.hidden = false; clearTimeout(b._t); b._t = setTimeout(() => (b.hidden = true), 1500); }
+    backupSoon();
+    return j.person;
+  } catch (err) { setErr(err.message); }
+}
+$('addBtn').onclick = async () => {
+  const p = await save(undefined, { name: '' });
+  if (p) { const el = document.querySelector(`.card[data-id="${p.id}"]`); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.querySelector('.name').focus(); }
+};
+
+// Bilder förminskas i webbläsaren innan uppladdning (snabbare och mindre)
+function shrink(file, max = 1600) {
+  return new Promise((resolve, reject) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u);
+      resolve(c.toDataURL('image/jpeg', 0.86));
+    };
+    im.onerror = () => { URL.revokeObjectURL(u); reject(new Error('Bilden kunde inte öppnas. Prova en JPG- eller PNG-bild.')); };
+    im.src = u;
+  });
+}
+async function upload(id, kind, input) {
+  const f = input.files[0]; input.value = '';
+  if (!f) return;
+  setErr('Laddar upp bilden…');
+  try {
+    const data = await shrink(f);
+    const fields = { [kind + 'Data']: data };
+    if (kind === 'barn') fields.focus = [0.5, 0.4];
+    await save(id, fields);
+  } catch (err) { setErr(err.message); }
+}
+
+// ---------- export / import ----------
+async function download() {
+  const data = await api('/jul/api/export');
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'personalquiz-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+$('exportBtn').onclick = () => download().catch((e) => setErr(e.message));
+$('importFile').onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (DATA.staff.length && !confirm(`Läsa in ${data.staff ? data.staff.length : 0} personer från filen? Det som finns nu ersätts.`)) return;
+    await restore(data);
+  } catch (err) { setErr(err instanceof SyntaxError ? 'Filen kunde inte läsas' : err.message); }
+};
+async function restore(data) {
+  setErr('Läser in…');
+  DATA = await api('/jul/api/import', { data });
+  $('cards').innerHTML = '';
+  render(); setErr(''); backupSoon();
+}
+
+// ---------- reservkopia i webbläsaren ----------
+// Gratis-servrar (Render) tappar uppladdade filer när de startar om. Därför sparas en kopia här också.
+function idb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('personalquiz', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('backup');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function idbGet() { const d = await idb(); return new Promise((res) => { const r = d.transaction('backup').objectStore('backup').get('latest'); r.onsuccess = () => res(r.result); r.onerror = () => res(null); }); }
+async function idbPut(v) { const d = await idb(); return new Promise((res) => { const t = d.transaction('backup', 'readwrite'); t.objectStore('backup').put(v, 'latest'); t.oncomplete = res; t.onerror = res; }); }
+let bt;
+function backupSoon() {
+  clearTimeout(bt);
+  bt = setTimeout(async () => { try { const data = await api('/jul/api/export'); if (data.staff.length) await idbPut(data); } catch (e) {} }, 2500);
+}
+async function checkBackup() {
+  let b = null;
+  try { b = await idbGet(); } catch (e) {}
+  const note = $('restoreNote');
+  if (b && b.staff && b.staff.length && !DATA.staff.length) {
+    note.hidden = false;
+    note.innerHTML = `⚠️ Servern har ingen personal sparad (den har troligen startat om). Den här webbläsaren har en kopia med
+      <b>${b.staff.length} personer</b> från ${new Date(b.exportedAt).toLocaleString('sv-SE')}.<br><br>
+      <button class="btn" id="restoreBtn">♻️ Återställ kopian</button>`;
+    $('restoreBtn').onclick = async () => { try { await restore(b); note.hidden = true; } catch (e) { setErr(e.message); } };
+  } else {
+    note.hidden = true;
+    if (DATA.staff.length) backupSoon();
+  }
+}
+
+startSnow(40);
+if (code || LOCAL) load().catch(() => showLogin(LOCAL ? '' : ''));
+else showLogin();
+</script>
+</body>
+</html>

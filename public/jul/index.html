@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d2e">
+<title>🎄 Personalquiz</title>
+<link rel="stylesheet" href="/jul/jul.css">
+<style>
+  body { min-height: 100dvh; display: flex; flex-direction: column; }
+  header { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: rgba(0,0,0,.25); }
+  header .me { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; min-width: 0; }
+  header .me .em { background: var(--c); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; flex-shrink: 0; }
+  header .me span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  header .score { font-weight: 900; font-size: 24px; color: var(--gold); white-space: nowrap; }
+  main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 18px; max-width: 560px; width: 100%; margin: 0 auto; }
+  .view { display: none; flex-direction: column; gap: 14px; }
+  .view.on { display: flex; }
+  h1 { font-size: 38px; text-align: center; }
+  .big { font-size: 28px; font-weight: 900; text-align: center; line-height: 1.2; }
+  .sub { color: var(--muted); text-align: center; font-size: 20px; line-height: 1.4; }
+  input { font: inherit; font-size: 24px; padding: 16px 18px; border-radius: 16px; border: 3px solid rgba(255,255,255,.25); background: rgba(0,0,0,.25); color: #fff; outline: none; width: 100%; text-align: center; }
+  input:focus { border-color: var(--gold); }
+  .btn { width: 100%; font-size: 24px; padding: 18px; }
+  .err { color: #ff9b9b; text-align: center; font-weight: 800; min-height: 24px; font-size: 18px; }
+  .avatar { font-size: 100px; text-align: center; animation: bob 2s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-10px); } }
+
+  .qhead { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-weight: 800; font-size: 17px; }
+  .bar { height: 10px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .bar div { height: 100%; background: var(--gold); transition: width .25s linear; }
+  .qtitle { font-size: 26px; font-weight: 900; text-align: center; line-height: 1.2; }
+  .stmt { background: #fff; color: #183a2c; border-radius: 18px; padding: 14px; font-size: 23px; font-weight: 900; text-align: center; line-height: 1.2; box-shadow: 0 5px 0 var(--red); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .opt { position: relative; font: inherit; color: #fff; border: 5px solid var(--oc); background: rgba(255,255,255,.1); border-radius: 20px; padding: 10px 8px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; transition: transform .1s, opacity .3s; }
+  .opt:active { transform: scale(.96); }
+  .opt .ph { width: 62%; max-width: 128px; aspect-ratio: 1; border-radius: 14px; object-fit: cover; font-size: 40px; }
+  .opt .nm { font-size: 21px; font-weight: 900; line-height: 1.1; overflow-wrap: anywhere; }
+  .opt .shape { position: absolute; top: -10px; left: -10px; font-size: 16px; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+  .opt:disabled { cursor: default; }
+  .opt.tried { opacity: .3; }
+  .opt.picked { background: rgba(244,197,66,.25); border-color: var(--gold); transform: scale(1.03); opacity: 1; }
+  .opt.right { background: rgba(61,220,132,.3); border-color: var(--green); opacity: 1; }
+  .grid.locked .opt:not(.picked):not(.right) { opacity: .45; }
+  .fb { border-radius: 18px; padding: 12px 14px; text-align: center; font-weight: 900; font-size: 22px; line-height: 1.3; }
+  .fb small { display: block; font-weight: 700; font-size: 18px; margin-top: 4px; opacity: .9; }
+  .fb.good { background: rgba(61,220,132,.2); border: 3px solid var(--green); animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
+  .fb.soft { background: rgba(244,197,66,.16); border: 3px solid rgba(244,197,66,.6); }
+  .fb.calm { background: rgba(255,255,255,.08); border: 3px solid rgba(255,255,255,.2); }
+  @keyframes pop { from { transform: scale(.7); } }
+
+  .rvpic { width: 62%; margin: 0 auto; aspect-ratio: 1; border-radius: 22px; overflow: hidden; box-shadow: 0 0 0 5px var(--gold); display: grid; place-items: center; font-size: 60px; font-weight: 900; background: #234; }
+  .rvpic img { width: 100%; height: 100%; object-fit: cover; }
+  .rvname { font-size: 34px; font-weight: 900; text-align: center; color: var(--gold); }
+  .stat { display: flex; gap: 12px; }
+  .stat div { flex: 1; background: var(--card); border-radius: 16px; padding: 14px; text-align: center; }
+  .stat b { display: block; font-size: 36px; }
+  .stat span { color: var(--muted); font-size: 15px; font-weight: 800; }
+  .place { font-size: 70px; font-weight: 900; text-align: center; color: var(--gold); }
+  .toplist { display: flex; flex-direction: column; gap: 8px; }
+  .toplist div { background: var(--card); border-radius: 12px; padding: 12px 16px; font-weight: 800; font-size: 20px; display: flex; justify-content: space-between; }
+  .conn { position: fixed; top: 0; left: 0; right: 0; background: var(--red); text-align: center; padding: 6px; font-weight: 800; font-size: 15px; display: none; z-index: 5; }
+  .leave { background: none; border: 0; color: var(--muted); font: inherit; font-size: 16px; text-decoration: underline; padding: 8px; }
+</style>
+</head>
+<body>
+<div class="conn" id="conn">Tappade kontakten… försöker igen</div>
+<header id="hdr" style="display:none">
+  <div class="me"><span class="em" id="hEm"></span><span id="hName"></span></div>
+  <div class="score"><span id="hScore">0</span> p</div>
+</header>
+<main>
+  <section class="view on" id="vJoin">
+    <h1 class="logo">🎄 Personal<span class="gold">quiz</span></h1>
+    <div class="sub">Hur väl känner du personalen?<br>Tryck på rätt lärare!</div>
+    <form id="joinForm" style="display:flex;flex-direction:column;gap:14px">
+      <input id="name" maxlength="16" placeholder="Skriv ditt namn" autocomplete="off" autocapitalize="words" enterkeyhint="go">
+      <button type="submit" class="btn" id="joinBtn">Gå med 🎅</button>
+    </form>
+    <div class="err" id="joinErr"></div>
+  </section>
+
+  <section class="view" id="vLobby">
+    <div class="avatar" id="lEm">🎅</div>
+    <div class="big">Du är med!</div>
+    <div class="sub">Titta på tavlan.<br>Quizet börjar snart 🎄</div>
+    <button class="leave" id="leaveBtn">Byt namn</button>
+  </section>
+
+  <section class="view" id="vQuestion">
+    <div class="qhead"><span id="qNum">Fråga 1 av 18</span><span id="qPts"></span></div>
+    <div class="bar"><div id="qBar"></div></div>
+    <div id="qText"></div>
+    <div class="fb" id="fb" style="display:none"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="view" id="vReveal">
+    <div class="sub" id="rIntro">Det var…</div>
+    <div class="rvpic" id="rPic"></div>
+    <div class="rvname" id="rName"></div>
+    <div class="fb" id="rFb"></div>
+    <div class="sub">Titta på tavlan 👀</div>
+  </section>
+
+  <section class="view" id="vBoard">
+    <div class="big">⭐ Ställningen just nu</div>
+    <div class="stat">
+      <div><b id="bScore">0</b><span>DINA POÄNG</span></div>
+      <div><b id="bRank">1</b><span>PLATS</span></div>
+    </div>
+    <div class="sub">Bra kämpat! Titta på tavlan 🎄</div>
+  </section>
+
+  <section class="view" id="vFinal">
+    <div class="sub">Quizet är slut! Du kom på</div>
+    <div class="place" id="fPlace">1:a</div>
+    <div class="big" id="fScore"></div>
+    <div class="toplist" id="fTop"></div>
+    <div class="sub">God jul och trevligt lov! 🎅</div>
+  </section>
+</main>
+
+<script src="/jul/jul.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let id = localStorage.getItem('julId');
+let es = null, S = null, offset = 0, gridKey = '';
+
+function show(v) { for (const s of document.querySelectorAll('.view')) s.classList.toggle('on', s.id === v); }
+const ordinal = (n) => n + ((n % 10 === 1 || n % 10 === 2) && n % 100 !== 11 && n % 100 !== 12 ? ':a' : ':e');
+function vibrate(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+$('name').value = localStorage.getItem('julName') || '';
+$('joinForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const name = $('name').value.trim();
+  if (!name) { $('joinErr').textContent = 'Skriv ditt namn först'; return; }
+  $('joinBtn').disabled = true;
+  try {
+    const r = await post('/jul/api/join', { name });
+    const j = await r.json();
+    if (!r.ok) { $('joinErr').textContent = j.error || 'Något gick fel'; return; }
+    id = j.id; localStorage.setItem('julId', id); localStorage.setItem('julName', name);
+    $('joinErr').textContent = '';
+    connect();
+  } catch (err) { $('joinErr').textContent = 'Kunde inte nå quizet. Är du på skolans wifi?'; }
+  finally { $('joinBtn').disabled = false; }
+};
+$('leaveBtn').onclick = async () => { await post('/jul/api/leave', { id }).catch(() => {}); logout(); };
+function logout() {
+  if (es) es.close(); es = null; id = null; localStorage.removeItem('julId');
+  $('hdr').style.display = 'none'; show('vJoin');
+}
+function connect() {
+  if (es) es.close();
+  es = new EventSource('/jul/events?id=' + encodeURIComponent(id));
+  es.onmessage = (e) => { $('conn').style.display = 'none'; const d = JSON.parse(e.data); offset = d.now - Date.now(); render(d); };
+  es.onerror = () => { $('conn').style.display = 'block'; };
+}
+
+$('grid').addEventListener('click', async (e) => {
+  const b = e.target.closest('.opt');
+  if (!b || b.disabled || !S || !S.mine || !S.mine.canAnswer) return;
+  for (const x of $('grid').children) x.disabled = true; // förhindra dubbeltryck
+  b.classList.add('picked');
+  vibrate(40);
+  try { await post('/jul/api/answer', { id, option: +b.dataset.i }); } catch (err) { render(S); }
+});
+
+function photo(o, i) {
+  return o.img ? `<img class="ph" src="${o.img}" alt="">` : `<div class="ph avatar-fallback o${i}">${esc(initials(o.name))}</div>`;
+}
+
+function render(d) {
+  const prev = S; S = d;
+  if (d.phase === 'kicked') return logout();
+  $('hdr').style.display = 'flex';
+  document.documentElement.style.setProperty('--c', d.me.color);
+  $('hEm').textContent = d.me.emoji; $('hName').textContent = d.me.name; $('hScore').textContent = d.me.score;
+
+  if (d.phase === 'lobby') { show('vLobby'); $('lEm').textContent = d.me.emoji; gridKey = ''; return; }
+  if (d.phase === 'question') return renderQuestion(d, prev);
+  if (d.phase === 'reveal') return renderReveal(d, prev);
+  if (d.phase === 'leaderboard') {
+    show('vBoard'); $('bScore').textContent = d.me.score; $('bRank').textContent = `${d.me.rank} av ${d.total}`; return;
+  }
+  if (d.phase === 'final') {
+    show('vFinal');
+    $('fPlace').textContent = (d.me.rank === 1 ? '🏆 ' : '') + ordinal(d.me.rank);
+    $('fScore').textContent = `${d.me.score} poäng`;
+    $('fTop').innerHTML = (d.top || []).map((t, i) => `<div><span>${['🥇', '🥈', '🥉'][i]} ${t.emoji} ${esc(t.name)}</span><span>${t.score} p</span></div>`).join('');
+    if (prev && prev.phase !== 'final') vibrate([100, 50, 100, 50, 300]);
+  }
+}
+
+function renderQuestion(d, prev) {
+  show('vQuestion');
+  const q = d.q, m = d.mine, barn = q.type === 'barn';
+  $('qNum').textContent = `Fråga ${d.round + 1} av ${d.rounds}`;
+  $('qPts').textContent = barn ? `Bild ${d.stage + 1} av ${q.points.length}` : '';
+  const key = 'r' + d.round;
+  if (gridKey !== key) {
+    gridKey = key;
+    $('qText').innerHTML = barn ? '<div class="qtitle">👶 Vem är barnet på tavlan?</div>' : `<div class="stmt">”${esc(q.statement)}”</div>`;
+    $('grid').innerHTML = q.options.map((o, i) => `<button class="opt o${i}" data-i="${i}"><span class="shape">${SHAPES[i]}</span>${photo(o, i)}<span class="nm">${esc(o.name)}</span></button>`).join('');
+    vibrate(80);
+  }
+  // knapparnas läge
+  [...$('grid').children].forEach((b, i) => {
+    const tried = m.tried.includes(i);
+    b.classList.toggle('tried', barn && tried && !(m.correct && i === m.tried[m.tried.length - 1]));
+    b.classList.toggle('right', barn && m.correct && i === m.tried[m.tried.length - 1]);
+    b.classList.toggle('picked', !barn && m.choice === i);
+    b.disabled = !m.canAnswer || (barn && tried);
+  });
+  $('grid').classList.toggle('locked', !m.canAnswer);
+
+  const fb = $('fb');
+  fb.style.display = 'block';
+  if (barn) {
+    if (m.correct) {
+      fb.className = 'fb good';
+      fb.innerHTML = `⭐ Rätt! +${m.roundPoints} poäng<small>Vänta på de andra 😊</small>`;
+      if (prev && prev.mine && !prev.mine.correct && prev.round === d.round) vibrate([60, 40, 60]);
+    } else if (m.lastWrong || (!m.canAnswer && m.answered)) {
+      fb.className = 'fb soft';
+      fb.innerHTML = m.lastStage ? 'Nästan! 💛<small>Bra försökt – snart får du se svaret</small>' : 'Nästan! 💛<small>Prova igen när bilden zoomar ut</small>';
+    } else {
+      fb.className = 'fb calm';
+      fb.innerHTML = d.stage === 0 ? 'Titta på tavlan och tryck på den du tror 👆' : '🔍 Nu syns mer av bilden – prova igen!';
+    }
+  } else if (m.choice !== null) {
+    fb.className = 'fb calm';
+    fb.innerHTML = '✋ Du har svarat!<small>Titta på tavlan</small>';
+  } else {
+    fb.className = 'fb calm';
+    fb.innerHTML = 'Vem är det? Tryck på den du tror 👆';
+  }
+}
+
+function renderReveal(d, prev) {
+  show('vReveal');
+  gridKey = '';
+  const q = d.q, m = d.mine;
+  $('rIntro').textContent = q.type === 'barn' ? 'Barnet på bilden var…' : 'Det var…';
+  $('rPic').innerHTML = q.nu ? `<img src="${q.nu}" alt="">` : esc(initials(q.name));
+  $('rName').textContent = q.options[q.correct].name;
+  const fb = $('rFb');
+  if (m.correct) { fb.className = 'fb good'; fb.innerHTML = `⭐ Du hade rätt!<small>+${m.roundPoints} poäng</small>`; }
+  else if (m.answered) { fb.className = 'fb soft'; fb.innerHTML = `Bra försökt! 💛<small>+${m.roundPoints} poäng för att du svarade</small>`; }
+  else { fb.className = 'fb calm'; fb.innerHTML = 'Nästa gång! 😊<small>Tryck på en knapp så får du poäng</small>'; }
+  if (prev && prev.phase !== 'reveal' && m.correct) vibrate([60, 40, 60]);
+}
+
+setInterval(() => {
+  if (!S || S.phase !== 'question' || !S.q) return;
+  const left = Math.max(0, S.stageEndsAt - (Date.now() + offset));
+  $('qBar').style.width = Math.min(100, left / (S.q.stageSeconds * 10)) + '%';
+}, 250);
+
+startSnow(30);
+if (id) connect();
+</script>
+</body>
+</html>

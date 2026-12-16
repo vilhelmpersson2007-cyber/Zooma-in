@@ -46,22 +46,26 @@ Byggs som ett **eget läge** i samma app som Zooma In! (Zooma In! finns kvar som
 5. Julig design: snöfall, röda/gröna färger.
 
 ## Adminsida
-- [ ] **Ett kort per personal**: namn, bild idag, barndomsbild och ett påstående. Frågorna skapas automatiskt från korten.
-- [ ] Felalternativ (3 st) slumpas bland övrig personal.
-- [ ] Ändra ordning, förhandsgranska, ta bort.
-- [ ] Skyddad med kod (eleverna ska inte se facit).
-- [ ] **Exportera/importera** hela quizet (frågor + bilder) som en fil.
+- [x] **Ett kort per personal**: namn, bild idag, barndomsbild och ett påstående. Frågorna skapas automatiskt från korten.
+- [x] Felalternativ (3 st) slumpas bland övrig personal.
+- [x] Förhandsgranska zoomstegen, ta bort. (Ordningen slumpas automatiskt – varvad, samma person aldrig två i rad.)
+- [x] Skyddad med kod (eleverna ska inte se facit).
+- [x] **Exportera/importera** hela quizet (frågor + bilder) som en fil.
 
 ## Att tänka på
 - **Render (gratis) sparar inte uppladdade filer** vid omstart → använd export/import, eller kör lokalt via START-filerna.
 - **Integritet**: fråga personalen om lov innan barndomsbilder används. Bilderna ska bara visas under pågående quiz, inte ligga öppet på nätet.
 
 ## Byggordning
-1. [ ] Datamodell för personal (namn, bild idag, barndomsbild, påstående) + lagring på servern
-2. [ ] Adminsida (personalkort, kodskydd, export/import)
-3. [ ] Spellogik för personalquiz-läget i servern
-4. [ ] TV-vy: frågor, zoom, avslöjande, topplista
-5. [ ] Mobilvy: namnknappar
-6. [ ] Julig design
-7. [ ] Val av läge (Zooma In! / Personalquiz) i ledarvyn
-8. [ ] Testa med ~15 simulerade spelare, både mobil och projektor
+1. [x] Datamodell för personal (namn, bild idag, barndomsbild, påstående) + lagring på servern
+2. [x] Adminsida (personalkort, kodskydd, export/import)
+3. [x] Spellogik för personalquiz-läget i servern
+4. [x] TV-vy: frågor, zoom, avslöjande, topplista
+5. [x] Mobilvy: namnknappar
+6. [x] Julig design
+7. [x] Eget läge på egna adresser (/jul, /jul/tv, /jul/ledare, /jul/admin) + länk från Zooma In!-ledaren
+8. [x] Testa med ~15 simulerade spelare, både mobil och projektor
+
+## Status
+Byggt och testat (december 2026): helt quiz med 9 testpersoner, 15 elever (14 simulerade + 1 mobil), alla 18 frågor,
+topplistor och final. Export/import och kodskydd testade.
