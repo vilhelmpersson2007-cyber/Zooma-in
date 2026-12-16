@@ -69,3 +69,7 @@ Byggs som ett **eget läge** i samma app som Zooma In! (Zooma In! finns kvar som
 ## Status
 Byggt och testat (december 2026): helt quiz med 9 testpersoner, 15 elever (14 simulerade + 1 mobil), alla 18 frågor,
 topplistor och final. Export/import och kodskydd testade.
+
+## Ändring: en bild per person
+Varje person har bara **en bild** (t.ex. barndomsbild). Svarsknapparna visar bara namn (med färg + form).
+Påståendefrågornas svar visar ingen bild, så att en bildfråga som kommer senare inte avslöjas.

@@ -46,9 +46,9 @@ under hela spelet (den håller servern vaken). Vill du byta ledarkod: Render →
 
 ## 🎄 Personalquiz (julavslutning)
 
-Ett eget läge i samma app: eleverna gissar vem i personalen en **barndomsbild** föreställer
+Ett eget läge i samma app: eleverna gissar vem i personalen en inzoomad **bild** (t.ex. en barndomsbild) föreställer
 och vem ett **påstående** gäller ("Har sjungit i ett dansband"). De svarar genom att trycka på
-knappar med lärarens bild och namn – inget behöver skrivas.
+stora knappar med lärarnas namn – inget behöver skrivas.
 
 | Sida | Adress | Till vem |
 |------|--------|----------|
@@ -57,14 +57,14 @@ knappar med lärarens bild och namn – inget behöver skrivas.
 | Ledare | `/jul/ledare` | Din mobil – starta, nästa fråga, ta bort elever |
 | Admin | `/jul/admin` | Lägg in personalen (ledarkoden krävs) |
 
-**Förbered (en gång):** Öppna `/jul/admin`. Fyll i ett kort per person: namn, bild idag, barndomsbild
-och ett kort påstående. Klicka på barndomsbilden för att välja vad som syns när den är inzoomad.
-Med 9 personer blir det 18 frågor (9 barndomsbilder + 9 påståenden), varvade, och samma person kommer aldrig två gånger i rad.
+**Förbered (en gång):** Öppna `/jul/admin`. Fyll i ett kort per person: namn, **en bild**
+och ett kort påstående. Klicka på bilden för att välja vad som syns när den är inzoomad.
+Med 9 personer blir det 18 frågor (9 bildfrågor + 9 påståenden), varvade, och samma person kommer aldrig två gånger i rad.
 
 **Spela:** Öppna `/jul/tv` på projektorn och `/jul/ledare` på mobilen. Du styr tempot – inget går vidare
 av sig självt efter att svaret visats. Topplistan visas efter fråga 6 och 12, vinnaren på slutet.
 
-* Barndomsbild: zoomar ut i 4 steg (15 s per steg). 10 / 7 / 4 / 2 poäng. Fel svar → "Nästan!" och nytt försök vid nästa bild.
+* Bildfråga: zoomar ut i 4 steg (15 s per steg). 10 / 7 / 4 / 2 poäng. Fel svar → "Nästan!" och nytt försök vid nästa bild.
 * Påstående: 30 s, rätt svar = 5 poäng (ingen tidsbonus).
 * Alla som svarar får 1 poäng – ingen blir nolla.
 
@@ -72,8 +72,8 @@ av sig självt efter att svaret visats. Topplistan visas efter fråga 6 och 12, 
 Klicka **💾 Spara quizet som fil** på adminsidan när allt är inlagt. Webbläsaren du använde sparar också
 en kopia automatiskt och erbjuder att återställa den. Kör du på en egen dator sparas allt i mappen `data/`.
 
-**Integritet:** Fråga personalen om lov innan du använder deras barndomsbilder. Bilderna visas bara medan
-quizet pågår (barndomsbilden först när dess fråga kommer), och de läggs aldrig upp på GitHub.
+**Integritet:** Fråga personalen om lov innan du använder deras bilder. En bild visas bara när dess
+egen fråga har kommit i quizet, och bilderna läggs aldrig upp på GitHub.
 
 Tider går att ändra med miljövariablerna `JUL_STAGE_SECONDS` och `JUL_STATEMENT_SECONDS`.
 
