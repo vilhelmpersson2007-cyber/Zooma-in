@@ -13,7 +13,7 @@ const PUBLIC = path.join(__dirname, 'public');
 const STAGE_SECONDS = parseInt(process.env.STAGE_SECONDS, 10) || 15;              // tid per zoomnivå
 const POINTS = [10, 8, 6, 4, 2];       // poäng per zoomnivå
 const DEFAULT_ZOOM = [14, 7, 3.6, 1.9, 1];
-const PHOTO_ZOOM = [9, 5.5, 3.2, 1.8, 1];    // foton tål inte lika mycket zoom som ritade bilder
+const PHOTO_ZOOM = [5, 3.4, 2.3, 1.5, 1];  // foton (ca 1000 px original) tål inte lika mycket zoom som ritade bilder
 const REVEAL_SECONDS = parseInt(process.env.REVEAL_SECONDS, 10) || 12;             // hur länge svaret + ställningen visas
 const MAX_ROUNDS = 15;
 
@@ -353,14 +353,9 @@ function readBody(req) {
 }
 function json(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); }
 
-// 🎄 Personalquiz (eget läge, se personalquiz.js)
-const jul = require('./personalquiz')({ PUBLIC, json, codeOk, isLocal, joinUrl });
-
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
-
-  if (await jul.handle(req, res, url)) return;
 
   if (p === '/events') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
@@ -446,7 +441,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   // Statiska filer
-  let file = p === '/' ? '/player.html' : p === '/tv' ? '/tv.html' : p === '/ledare' ? '/ledare.html' : p;
+  let file = p === '/' ? '/player.html' : p === '/tv' ? '/tv.html' : p === '/ledare' ? '/ledare.html' : p === '/bilder' ? '/bilder.html' : p;
   file = path.normalize(decodeURIComponent(file)).replace(/^(\.\.[/\\])+/, '');
   const full = path.join(PUBLIC, file);
   if (!full.startsWith(PUBLIC)) { res.writeHead(403); return res.end(); }
@@ -463,10 +458,6 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log('  📺  Öppna på TV-datorn:   http://localhost:' + PORT + '/tv');
   console.log('  📱  Spelarna går till:    ' + joinUrl());
   console.log('  🎮  Styr från mobilen:   ' + joinUrl() + '/ledare   (ledarkod: ' + HOST_CODE + ')');
-  console.log('\n  🎄  PERSONALQUIZ (' + jul.info().questions + ' frågor)');
-  console.log('  📺  Projektorn:           http://localhost:' + PORT + '/jul/tv');
-  console.log('  🛠️   Lägg in personal:     http://localhost:' + PORT + '/jul/admin');
-  console.log('  🎮  Styr från mobilen:   ' + joinUrl() + '/jul/ledare');
   console.log('\n  (Stäng av med Ctrl+C)\n');
 });
 server.on('error', (e) => {

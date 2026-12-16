@@ -1,294 +1,748 @@
 [
   {
-    "id": "tandborste",
-    "answer": "Tandborste",
+    "id": "agg",
+    "answer": "Ägg",
     "accept": [
-      "tandborste",
-      "tandborsten",
-      "tandbörste",
-      "toothbrush",
-      "eltandborste"
+      "ägget",
+      "äggen",
+      "egg",
+      "eggs",
+      "agg"
     ],
-    "svg": "objects/tandborste.svg",
+    "image": "photos/agg.jpg",
     "focus": [
-      0.8131,
-      0.3946
-    ]
+      0.45,
+      0.42
+    ],
+    "credit": "John Loo, CC BY 2.0",
+    "source": {
+      "creator": "John Loo",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "page": "https://www.flickr.com/photos/johnloo/5483256997/",
+      "title": "Eggs",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
   },
   {
-    "id": "gaffel",
-    "answer": "Gaffel",
+    "id": "ananas",
+    "answer": "Ananas",
     "accept": [
-      "gaffel",
-      "gaffeln",
-      "fork",
-      "bestick"
+      "ananasen",
+      "pineapple"
     ],
-    "svg": "objects/gaffel.svg",
+    "image": "photos/ananas.jpg",
     "focus": [
-      0.5622,
-      0.2339
-    ]
+      0.3,
+      0.62
+    ],
+    "credit": "Mathieu Plourde, CC BY 2.0",
+    "source": {
+      "creator": "Mathieu Plourde",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "page": "https://www.flickr.com/photos/mathplourde/3634015608/",
+      "title": "Pineapples",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "apelsin",
+    "answer": "Apelsin",
+    "accept": [
+      "apelsinen",
+      "apelsiner",
+      "orange",
+      "clementin",
+      "klementin",
+      "mandarin"
+    ],
+    "image": "photos/apelsin.jpg",
+    "focus": [
+      0.5,
+      0.55
+    ],
+    "credit": "Chris Waigl, CC BY-SA 2.0",
+    "source": {
+      "creator": "Chris Waigl",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "page": "https://www.flickr.com/photos/lascribe/79362128/",
+      "title": "3 oranges",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "armbandsur",
+    "answer": "Armbandsur",
+    "accept": [
+      "klocka",
+      "klockan",
+      "armbandsklocka",
+      "watch",
+      "ur"
+    ],
+    "image": "photos/armbandsur.jpg",
+    "focus": [
+      0.6,
+      0.4
+    ],
+    "credit": "www.Pixel.la Free Stock Photos, CC0 1.0",
+    "source": {
+      "creator": "www.Pixel.la Free Stock Photos",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://www.flickr.com/photos/137643065@N06/24217032812/",
+      "title": "fashion-wristwatch-time-watch",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
   },
   {
     "id": "banan",
     "answer": "Banan",
     "accept": [
-      "banan",
       "bananen",
-      "banana",
-      "bananskal"
+      "bananer",
+      "banana"
     ],
-    "svg": "objects/banan.svg",
+    "image": "photos/banan.jpg",
     "focus": [
-      0.88,
-      0.47
-    ]
+      0.22,
+      0.2
+    ],
+    "credit": "24oranges.nl, CC BY-SA 2.0",
+    "source": {
+      "creator": "24oranges.nl",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "page": "https://www.flickr.com/photos/24oranges/6612823785/",
+      "title": "Bananas",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
   },
   {
-    "id": "sax",
-    "answer": "Sax",
+    "id": "citron",
+    "answer": "Citron",
     "accept": [
-      "sax",
-      "saxen",
-      "scissors",
-      "pappersax"
+      "citronen",
+      "citroner",
+      "lemon"
     ],
-    "svg": "objects/sax.svg",
+    "image": "photos/citron.jpg",
     "focus": [
-      0.5024,
-      0.5744
+      0.62,
+      0.5
     ],
-    "zoom": [
-      18,
-      9,
-      4.5,
-      2.2,
-      1
-    ]
+    "credit": "Frédérique Voisin-Demery, CC BY 2.0",
+    "source": {
+      "creator": "Frédérique Voisin-Demery",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "page": "https://www.flickr.com/photos/vialbost/9140288189/",
+      "title": "Citron",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
   },
   {
-    "id": "glodlampa",
-    "answer": "Glödlampa",
+    "id": "datormus",
+    "answer": "Datormus",
     "accept": [
-      "glödlampa",
-      "glodlampa",
-      "glödlampan",
-      "lampa",
-      "lampan",
-      "lightbulb",
-      "light bulb",
-      "glödlampor",
-      "ljusglödlampa"
+      "mus",
+      "musen",
+      "datormusen",
+      "mouse"
     ],
-    "svg": "objects/glodlampa.svg",
+    "image": "photos/datormus.jpg",
     "focus": [
-      0.5,
-      0.44
-    ]
-  },
-  {
-    "id": "gem",
-    "answer": "Gem",
-    "accept": [
-      "gem",
-      "gemet",
-      "pappersgem",
-      "paperclip",
-      "paper clip",
-      "gäm"
+      0.42,
+      0.5
     ],
-    "svg": "objects/gem.svg",
-    "focus": [
-      0.3347,
-      0.7646000000000001
-    ],
-    "zoom": [
-      16,
-      8,
-      4,
-      2,
-      1
-    ]
-  },
-  {
-    "id": "nyckel",
-    "answer": "Nyckel",
-    "accept": [
-      "nyckel",
-      "nyckeln",
-      "key",
-      "husnyckel",
-      "nycklar"
-    ],
-    "svg": "objects/nyckel.svg",
-    "focus": [
-      0.6942,
-      0.49960000000000004
-    ]
-  },
-  {
-    "id": "kladnypa",
-    "answer": "Klädnypa",
-    "accept": [
-      "klädnypa",
-      "kladnypa",
-      "klädnypan",
-      "klädpinne",
-      "klädnypor",
-      "nypa",
-      "clothespin",
-      "klädklämma"
-    ],
-    "svg": "objects/kladnypa.svg",
-    "focus": [
-      0.588,
-      0.4786
-    ]
+    "credit": "Salvatore Capalbi, CC BY-SA 2.0",
+    "source": {
+      "creator": "Salvatore Capalbi",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "page": "https://www.flickr.com/photos/sheldonpax/3442488000/",
+      "title": "DSC_3687",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
   },
   {
     "id": "dragkedja",
     "answer": "Dragkedja",
     "accept": [
-      "dragkedja",
       "dragkedjan",
       "blixtlås",
-      "blixtlas",
       "blixtlåset",
       "zipper",
       "zip",
       "gylf"
     ],
-    "svg": "objects/dragkedja.svg",
+    "image": "photos/dragkedja.jpg",
     "focus": [
-      0.5,
-      0.82
+      0.6,
+      0.35
     ],
-    "zoom": [
-      26,
-      12,
-      5,
-      2.2,
-      1
-    ]
-  },
-  {
-    "id": "penna",
-    "answer": "Blyertspenna",
-    "accept": [
-      "blyertspenna",
-      "blyerts",
-      "penna",
-      "pennan",
-      "blyertspennan",
-      "pencil",
-      "blyertsstift"
-    ],
-    "svg": "objects/penna.svg",
-    "focus": [
-      0.7627999999999999,
-      0.37739999999999996
-    ]
-  },
-  {
-    "id": "osthyvel",
-    "answer": "Osthyvel",
-    "accept": [
-      "osthyvel",
-      "osthyveln",
-      "ostkniv",
-      "cheese slicer",
-      "osthyvlar"
-    ],
-    "svg": "objects/osthyvel.svg",
-    "focus": [
-      0.5717000000000001,
-      0.4139
-    ],
-    "zoom": [
-      16,
-      8,
-      4,
-      2,
-      1
-    ]
-  },
-  {
-    "id": "tarning",
-    "answer": "Tärning",
-    "accept": [
-      "tärning",
-      "tarning",
-      "tärningen",
-      "tärningar",
-      "dice",
-      "die",
-      "tarningen"
-    ],
-    "svg": "objects/tarning.svg",
-    "focus": [
-      0.38,
-      0.38
-    ]
-  },
-  {
-    "id": "horlurar",
-    "answer": "Hörlurar",
-    "accept": [
-      "hörlurar",
-      "horlurar",
-      "hörlur",
-      "lurar",
-      "headset",
-      "headphones",
-      "hörlurarna",
-      "hörluren"
-    ],
-    "svg": "objects/horlurar.svg",
-    "focus": [
-      0.318,
-      0.545
-    ]
+    "credit": "VALDITHRASH, CC BY 2.0",
+    "source": {
+      "creator": "VALDITHRASH",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "page": "https://www.flickr.com/photos/valdithrash/50329525302/",
+      "title": "Cremallera.",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
   },
   {
     "id": "fjarrkontroll",
     "answer": "Fjärrkontroll",
     "accept": [
-      "fjärrkontroll",
-      "fjarrkontroll",
       "fjärrkontrollen",
       "fjärris",
-      "fjarris",
       "dosa",
       "kontroll",
       "remote",
       "tv-dosa",
-      "tvdosa",
       "fjärren"
     ],
-    "svg": "objects/fjarrkontroll.svg",
+    "image": "photos/fjarrkontroll.jpg",
     "focus": [
-      0.5617000000000001,
-      0.2526
-    ]
+      0.32,
+      0.3
+    ],
+    "credit": "Toshiyuki IMAI, CC BY-SA 2.0",
+    "source": {
+      "creator": "Toshiyuki IMAI",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "page": "https://www.flickr.com/photos/matsuyuki/4641844104/",
+      "title": "Remote controls",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "fotboll",
+    "answer": "Fotboll",
+    "accept": [
+      "boll",
+      "bollen",
+      "fotbollen",
+      "football",
+      "soccer ball"
+    ],
+    "image": "photos/fotboll.jpg",
+    "focus": [
+      0.32,
+      0.55
+    ],
+    "credit": "HolgerLi, Public Domain Mark 1.0",
+    "source": {
+      "creator": "HolgerLi",
+      "license": "Public Domain Mark 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "page": "https://www.flickr.com/photos/holger-li/20952200446/",
+      "title": "Soccer Ball Blue",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "gaffel",
+    "answer": "Gaffel",
+    "accept": [
+      "gaffeln",
+      "gafflar",
+      "fork",
+      "bestick"
+    ],
+    "image": "photos/gaffel.jpg",
+    "focus": [
+      0.25,
+      0.4
+    ],
+    "credit": "david pacey, CC BY 2.0",
+    "source": {
+      "creator": "david pacey",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "page": "https://www.flickr.com/photos/davidpacey1975/9528505911/",
+      "title": "Forks",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "gem",
+    "answer": "Gem",
+    "accept": [
+      "gemet",
+      "gemen",
+      "pappersgem",
+      "paperclip",
+      "paper clip",
+      "paperclips",
+      "gäm"
+    ],
+    "image": "photos/gem.jpg",
+    "focus": [
+      0.5,
+      0.45
+    ],
+    "credit": "Daniel MacDonald, CC BY 2.0",
+    "source": {
+      "creator": "Daniel MacDonald",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "page": "https://www.flickr.com/photos/danielmacdonald/8691168202/",
+      "title": "Colourful Paper Clips",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "glasogon",
+    "answer": "Glasögon",
+    "accept": [
+      "glasögonen",
+      "brillor",
+      "glasses",
+      "glasogon"
+    ],
+    "image": "photos/glasogon.jpg",
+    "focus": [
+      0.35,
+      0.7
+    ],
+    "credit": "Bill Smith, CC BY 2.0",
+    "source": {
+      "creator": "Bill Smith",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "page": "https://www.flickr.com/photos/byzantiumbooks/20054353499/",
+      "title": "Study Pause",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "glodlampa",
+    "answer": "Glödlampa",
+    "accept": [
+      "glödlampan",
+      "lampa",
+      "lampan",
+      "glodlampa",
+      "lightbulb",
+      "light bulb"
+    ],
+    "image": "photos/glodlampa.jpg",
+    "focus": [
+      0.55,
+      0.45
+    ],
+    "credit": "Theo Crazzolara, CC BY 2.0",
+    "source": {
+      "creator": "Theo Crazzolara",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "page": "https://www.flickr.com/photos/theocrazzolara/49877093938/",
+      "title": "light Bulb",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "hammare",
+    "answer": "Hammare",
+    "accept": [
+      "hammaren",
+      "hammer",
+      "slägga"
+    ],
+    "image": "photos/hammare.jpg",
+    "focus": [
+      0.4,
+      0.55
+    ],
+    "credit": "HomeSpot HQ, CC BY 2.0",
+    "source": {
+      "creator": "HomeSpot HQ",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "page": "https://www.flickr.com/photos/86639298@N02/8559722063/",
+      "title": "Hammer",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
   },
   {
     "id": "hanglas",
     "answer": "Hänglås",
     "accept": [
-      "hänglås",
-      "hanglas",
       "hänglåset",
       "lås",
-      "las",
       "låset",
       "padlock",
       "cykellås"
     ],
-    "svg": "objects/hanglas.svg",
+    "image": "photos/hanglas.jpg",
     "focus": [
-      0.622,
-      0.446
-    ]
+      0.6,
+      0.45
+    ],
+    "credit": "perriscope, CC BY-SA 2.0",
+    "source": {
+      "creator": "perriscope",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "page": "https://www.flickr.com/photos/ibservations/28366323123/",
+      "title": "Padlock",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "horlurar",
+    "answer": "Hörlurar",
+    "accept": [
+      "hörlur",
+      "lurar",
+      "headset",
+      "headphones",
+      "hörlurarna"
+    ],
+    "image": "photos/horlurar.jpg",
+    "focus": [
+      0.25,
+      0.65
+    ],
+    "credit": "Timothy Takemoto, CC BY 2.0",
+    "source": {
+      "creator": "Timothy Takemoto",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "page": "https://www.flickr.com/photos/nihonbunka/46329607/",
+      "title": "Headphones",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "jordgubbe",
+    "answer": "Jordgubbe",
+    "accept": [
+      "jordgubbar",
+      "jordgubben",
+      "strawberry"
+    ],
+    "image": "photos/jordgubbe.jpg",
+    "focus": [
+      0.5,
+      0.6
+    ],
+    "credit": "Amanda Slater, CC BY-SA 2.0",
+    "source": {
+      "creator": "Amanda Slater",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "page": "https://www.flickr.com/photos/pikerslanefarm/6237195581/",
+      "title": "Strawberry",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "kam",
+    "answer": "Kam",
+    "accept": [
+      "kammen",
+      "kammar",
+      "comb"
+    ],
+    "image": "photos/kam.jpg",
+    "focus": [
+      0.5,
+      0.55
+    ],
+    "credit": "Christopher Woodrich, CC BY-SA 2.0",
+    "source": {
+      "creator": "Christopher Woodrich",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "page": "https://www.flickr.com/photos/63807998@N05/18565221431/",
+      "title": "Comb",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "kladnypa",
+    "answer": "Klädnypa",
+    "accept": [
+      "klädnypan",
+      "klädnypor",
+      "klädpinne",
+      "nypa",
+      "klädklämma",
+      "clothespin"
+    ],
+    "image": "photos/kladnypa.jpg",
+    "focus": [
+      0.45,
+      0.45
+    ],
+    "credit": "zhrefch, CC0 1.0",
+    "source": {
+      "creator": "zhrefch",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://www.flickr.com/photos/zhrefch/26230241735/",
+      "title": "pix_clothespins-9272",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "mugg",
+    "answer": "Mugg",
+    "accept": [
+      "muggen",
+      "kaffemugg",
+      "kopp",
+      "koppen",
+      "kaffekopp",
+      "tekopp",
+      "mug",
+      "cup"
+    ],
+    "image": "photos/mugg.jpg",
+    "focus": [
+      0.62,
+      0.34
+    ],
+    "credit": "Antonino Visalli Neto, CC BY 2.0",
+    "source": {
+      "creator": "Antonino Visalli Neto",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "page": "https://www.flickr.com/photos/ninovisalli/44851100285/",
+      "title": "",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "nyckel",
+    "answer": "Nyckel",
+    "accept": [
+      "nyckeln",
+      "nycklar",
+      "key",
+      "keys",
+      "husnyckel"
+    ],
+    "image": "photos/nyckel.jpg",
+    "focus": [
+      0.55,
+      0.6
+    ],
+    "credit": "the Original Muddog, CC BY 2.0",
+    "source": {
+      "creator": "the Original Muddog",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "page": "https://www.flickr.com/photos/brycecollier/2381406747/",
+      "title": "Keys",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "paraply",
+    "answer": "Paraply",
+    "accept": [
+      "paraplyet",
+      "paraplyer",
+      "umbrella",
+      "parasoll"
+    ],
+    "image": "photos/paraply.jpg",
+    "focus": [
+      0.45,
+      0.3
+    ],
+    "credit": "DLG Images, CC BY 2.0",
+    "source": {
+      "creator": "DLG Images",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "page": "https://www.flickr.com/photos/131260238@N08/16722739971/",
+      "title": "Red Umbrella",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "penna",
+    "answer": "Blyertspenna",
+    "accept": [
+      "blyerts",
+      "penna",
+      "pennan",
+      "pennor",
+      "pencil"
+    ],
+    "image": "photos/penna.jpg",
+    "focus": [
+      0.6,
+      0.65
+    ],
+    "credit": "Steven Lilley, CC BY-SA 2.0",
+    "source": {
+      "creator": "Steven Lilley",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "page": "https://www.flickr.com/photos/sk8geek/5648460719/",
+      "title": "Pencils",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "sakerhetsnal",
+    "answer": "Säkerhetsnål",
+    "accept": [
+      "säkerhetsnålen",
+      "säkerhetsnålar",
+      "nål",
+      "safety pin",
+      "sakerhetsnal"
+    ],
+    "image": "photos/sakerhetsnal.jpg",
+    "focus": [
+      0.55,
+      0.25
+    ],
+    "credit": "pingnews.com, CC0 1.0",
+    "source": {
+      "creator": "pingnews.com",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://www.flickr.com/photos/pingnews/25323064949/",
+      "title": "Safety Pin",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "sax",
+    "answer": "Sax",
+    "accept": [
+      "saxen",
+      "saxar",
+      "scissors"
+    ],
+    "image": "photos/sax.jpg",
+    "focus": [
+      0.5,
+      0.6
+    ],
+    "credit": "Jacqui Brown, CC BY-SA 2.0",
+    "source": {
+      "creator": "Jacqui Brown",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "page": "https://www.flickr.com/photos/120600995@N07/13420171175/",
+      "title": "Scissors",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "sneaker",
+    "answer": "Sneaker",
+    "accept": [
+      "sneakers",
+      "sko",
+      "skor",
+      "skon",
+      "gympasko",
+      "gympaskor",
+      "träningssko",
+      "sportsko",
+      "shoe"
+    ],
+    "image": "photos/sneaker.jpg",
+    "focus": [
+      0.32,
+      0.4
+    ],
+    "credit": "hatasvadasz articsoka, CC BY 2.0",
+    "source": {
+      "creator": "hatasvadasz articsoka",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "page": "https://www.flickr.com/photos/117253275@N06/14191319358/",
+      "title": "Sneakers",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "tandsticka",
+    "answer": "Tändsticka",
+    "accept": [
+      "tändstickor",
+      "tändstickan",
+      "tändsticksask",
+      "stickor",
+      "matches",
+      "match"
+    ],
+    "image": "photos/tandsticka.jpg",
+    "focus": [
+      0.75,
+      0.85
+    ],
+    "credit": "Michael Chen, CC BY 2.0",
+    "source": {
+      "creator": "Michael Chen",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "page": "https://www.flickr.com/photos/fillmorephotography/500428557/",
+      "title": "Matchbox",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "tangentbord",
+    "answer": "Tangentbord",
+    "accept": [
+      "tangentbordet",
+      "keyboard",
+      "tangenter",
+      "tangent"
+    ],
+    "image": "photos/tangentbord.jpg",
+    "focus": [
+      0.45,
+      0.5
+    ],
+    "credit": "Simon Law, CC BY-SA 2.0",
+    "source": {
+      "creator": "Simon Law",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "page": "https://www.flickr.com/photos/sfllaw/261811055/",
+      "title": "Model M",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
+  },
+  {
+    "id": "tarning",
+    "answer": "Tärning",
+    "accept": [
+      "tärningen",
+      "tärningar",
+      "dice",
+      "die",
+      "tarning"
+    ],
+    "image": "photos/tarning.jpg",
+    "focus": [
+      0.55,
+      0.65
+    ],
+    "credit": "Steven Lilley, CC BY-SA 2.0",
+    "source": {
+      "creator": "Steven Lilley",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "page": "https://www.flickr.com/photos/sk8geek/5649029922/",
+      "title": "Dice",
+      "changes": "Förstorad och skärpt för TV-visning."
+    }
   }
 ]

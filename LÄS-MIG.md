@@ -10,7 +10,7 @@ Alla gissar på mobilen. Var 15:e sekund zoomar bilden ut lite mer.
 * Man får **en gissning per zoomnivå** (fel svar → vänta på nästa zoom).
 * Rundan slutar när alla har svarat rätt eller efter sista zoomen.
 * Stavfel godkänns ("glodlampa", "tärnig", "en sax" osv.).
-* 15 bilder per spel, i slumpad ordning. Vinnaren koras på en prispall med konfetti 🏆
+* 15 av 30 riktiga foton per spel, i slumpad ordning – nästa spel får de andra 15. Vinnaren koras på en prispall med konfetti 🏆
 
 ## Lägg upp spelet på nätet (ingen dator behövs) – gör detta en gång
 
@@ -44,38 +44,18 @@ Det tar ca 15 minuter och är gratis.
 innan den laddar. Startar servern om försvinner spelarna och poängen, så låt TV-sidan vara öppen
 under hela spelet (den håller servern vaken). Vill du byta ledarkod: Render → zooma-in → Environment.
 
-## 🎄 Personalquiz (julavslutning)
+## 📷 Bildkällor
 
-Ett eget läge i samma app: eleverna gissar vem i personalen en inzoomad **bild** (t.ex. en barndomsbild) föreställer
-och vem ett **påstående** gäller ("Har sjungit i ett dansband"). De svarar genom att trycka på
-stora knappar med lärarnas namn – inget behöver skrivas.
+Alla 30 foton är riktiga fotografier med fri licens (CC BY, CC BY-SA, CC0 eller Public Domain Mark), hämtade från Flickr.
+Fotograf och licens visas på TV:n när svaret avslöjas, och hela listan med länkar finns på
+[`/bilder`](public/bilder.html) (länkad från TV-lobbyn och ledarsidan). Fotona är förstorade och lätt skärpta för TV-visning.
+Verktygen som valde ut dem ligger i `tools/foton/`.
 
-| Sida | Adress | Till vem |
-|------|--------|----------|
-| Projektorn | `/jul/tv` (kortadress `/j`) | Visas på tavlan |
-| Eleverna | `/jul` (QR-koden på tavlan) | Elevernas mobiler |
-| Ledare | `/jul/ledare` | Din mobil – starta, nästa fråga, ta bort elever |
-| Admin | `/jul/admin` | Lägg in personalen (ledarkoden krävs) |
+Varje spel har 15 bilder. Bilderna som inte var med i förra spelet kommer först, så två spel i rad får olika föremål.
 
-**Förbered (en gång):** Öppna `/jul/admin`. Fyll i ett kort per person: namn, **en bild**
-och ett kort påstående. Klicka på bilden för att välja vad som syns när den är inzoomad.
-Med 9 personer blir det 18 frågor (9 bildfrågor + 9 påståenden), varvade, och samma person kommer aldrig två gånger i rad.
+## 🎄 Personalquiz
 
-**Spela:** Öppna `/jul/tv` på projektorn och `/jul/ledare` på mobilen. Du styr tempot – inget går vidare
-av sig självt efter att svaret visats. Topplistan visas efter fråga 6 och 12, vinnaren på slutet.
-
-* Bildfråga: zoomar ut i 4 steg (15 s per steg). 10 / 7 / 4 / 2 poäng. Fel svar → "Nästan!" och nytt försök vid nästa bild.
-* Påstående: 30 s, rätt svar = 5 poäng (ingen tidsbonus).
-* Alla som svarar får 1 poäng – ingen blir nolla.
-
-**⚠️ Spara en kopia!** Render (gratis) tappar uppladdade bilder när servern startar om eller somnar.
-Klicka **💾 Spara quizet som fil** på adminsidan när allt är inlagt. Webbläsaren du använde sparar också
-en kopia automatiskt och erbjuder att återställa den. Kör du på en egen dator sparas allt i mappen `data/`.
-
-**Integritet:** Fråga personalen om lov innan du använder deras bilder. En bild visas bara när dess
-egen fråga har kommit i quizet, och bilderna läggs aldrig upp på GitHub.
-
-Tider går att ändra med miljövariablerna `JUL_STAGE_SECONDS` och `JUL_STATEMENT_SECONDS`.
+Personalquizet till julavslutningen är nu ett eget projekt med egen adress: se repot `personalquiz`.
 
 ## Köra på en egen dator i stället
 
