@@ -51,6 +51,7 @@
   .zoombadge { position:absolute; left: 2vh; top: 2vh; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); padding: .8vh 1.8vh; border-radius: 99px; font-weight:900; font-size: 2.6vh; }
   .answer-banner { position:absolute; left: 50%; bottom: 4vh; transform: translateX(-50%) scale(.2); opacity:0; background: var(--yellow); color:#1b1035; font-weight:900; font-size: 7vh; padding: 1vh 5vh; border-radius: 2vh; white-space:nowrap; text-transform: uppercase; box-shadow: 0 1vh 0 #b08d10, 0 3vh 6vh rgba(0,0,0,.5); transition: all .15s; }
   .answer-banner.show { transform: translateX(-50%) scale(1); opacity:1; transition: all .6s cubic-bezier(.2,1.6,.4,1) .6s; }
+  .credit { position:absolute; right: 2vh; top: 2vh; max-width: 60%; background: rgba(0,0,0,.55); color: rgba(255,255,255,.85); font-size: 1.5vh; padding: .5vh 1.2vh; border-radius: 1vh; display:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .side { flex:1; height: 94vh; display:flex; flex-direction:column; gap: 2.4vh; min-width:0; }
   .side-top { display:flex; align-items:center; justify-content:space-between; }
   .roundlbl { font-size: 2.6vh; color: var(--muted); font-weight:700; }
@@ -141,6 +142,7 @@
     <div class="lens"></div>
     <div class="zoombadge" id="zoombadge">🔍 x14</div>
     <div class="answer-banner" id="banner"></div>
+    <div class="credit" id="credit"></div>
   </div>
   <div class="side">
     <div class="side-top">
@@ -227,7 +229,7 @@ function viewRect(o, z) {
   const W = img.W, H = img.H, s = Math.min(W, H) / z;
   let x = o.focus[0] * W - s / 2, y = o.focus[1] * H - s / 2;
   x = Math.max(0, Math.min(W - s, x)); y = Math.max(0, Math.min(H - s, y));
-  if (z <= 1.0001) { x = (W - s) / 2; y = (H - s) / 2; }
+  if (z <= 1.0001) { const m = Math.max(W, H); return { x: (W - m) / 2, y: (H - m) / 2, s: m }; }
   return { x, y, s };
 }
 async function loadImage(o) {
@@ -354,6 +356,7 @@ function renderGame(d, prev) {
     if (animate) sfx.zoom();
     if (newRound || d.stage !== lastStage || !img.cur) showZoom(o, z, animate);
     $('banner').classList.remove('show');
+    $('credit').style.display = 'none';
     $('nextBtn').textContent = '⏭ Visa svaret';
     $('pauseBtn').style.display = 'none';
     $('pausedNote').textContent = '';
@@ -363,6 +366,8 @@ function renderGame(d, prev) {
     if (lastPhase !== 'reveal' || newRound) {
       showZoom(o, 1, !newRound);
       $('banner').textContent = o.answer;
+      $('credit').textContent = o.credit ? '📷 ' + o.credit : '';
+      $('credit').style.display = o.credit ? 'block' : 'none';
       requestAnimationFrame(() => $('banner').classList.add('show'));
       sfx.reveal();
     }
